@@ -1,0 +1,100 @@
+{
+ "round3": {
+  "annotator_1": {
+   "events": 81,
+   "threads": 25,
+   "labeled": 80,
+   "tp": 11,
+   "fp": 1,
+   "fn": 15,
+   "tn": 53,
+   "precision": 0.9167,
+   "recall": 0.4231,
+   "f1": 0.5789
+  }
+ },
+ "round4": {
+  "annotator_2": {
+   "events": 99,
+   "threads": 25,
+   "labeled": 94,
+   "tp": 31,
+   "fp": 9,
+   "fn": 9,
+   "tn": 45,
+   "precision": 0.775,
+   "recall": 0.775,
+   "f1": 0.775
+  }
+ },
+ "round6": {
+  "annotator_1": {
+   "events": 96,
+   "threads": 25,
+   "labeled": 89,
+   "tp": 36,
+   "fp": 9,
+   "fn": 4,
+   "tn": 40,
+   "precision": 0.8,
+   "recall": 0.9,
+   "f1": 0.8471
+  }
+ },
+ "round7": {
+  "annotator_2": {
+   "events": 85,
+   "threads": 20,
+   "labeled": 81,
+   "tp": 24,
+   "fp": 0,
+   "fn": 9,
+   "tn": 48,
+   "precision": 1.0,
+   "recall": 0.7273,
+   "f1": 0.8421
+  },
+  "annotator_1": {
+   "events": 85,
+   "threads": 20,
+   "labeled": 81,
+   "tp": 23,
+   "fp": 1,
+   "fn": 13,
+   "tn": 44,
+   "precision": 0.9583,
+   "recall": 0.6389,
+   "f1": 0.7667
+  },
+  "mean": {
+   "precision": 0.9791,
+   "recall": 0.6831,
+   "f1": 0.8044
+  },
+  "agreement": {
+   "events": 81,
+   "agree": 76,
+   "agreement": 0.9383,
+   "kappa": 0.8739
+  }
+ },
+ "best_f1": 0.8471,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python3",
+   "scripts/eval_metrics.py",
+   "data/annotations"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "data/annotations",
+    "sha256": "b8c6039fc4775a1888314841fbbf80e99ba83d46c0d426c0751b6d79db6df6f6"
+   }
+  ],
+  "commit": "2b5047f8eb529ebe23230d71f18be55dfc58a888",
+  "now": "2026-12-04T03:17:21+00:00",
+  "osaudit": "0.7.0"
+ }
+}

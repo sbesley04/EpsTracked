@@ -75,3 +75,41 @@ EpsTracked/
 
 **Sam Besley** — [github.com/sbesley04](https://github.com/sbesley04) · [linkedin.com/in/sbesley](https://www.linkedin.com/in/sbesley)  
 B.S. Data Science, International Studies — Emory University '26
+
+---
+
+## Reproducing the paper's numbers
+
+The preprint's LaTeX source is in `paper/`. Every number in its Results section comes from a
+committed results file, produced from committed data by a committed script, and the
+repository is checked with [osaudit](https://github.com/ASSERT-KTH/osaudit) (`osaudit.toml`).
+
+| Paper | Produced by | Data |
+|---|---|---|
+| §4.1–4.3 corpus counts, event types, flag rates, entity figures | `python scripts/paper_stats.py scripts/data/filtered_relevant.csv epstracked-ui/src/data/dataset.json` | `results/corpus_stats.json` |
+| Table 2 (precision, recall, F1), Round 7 agreement (Cohen's κ) | `python scripts/eval_metrics.py data/annotations` | `results/trafficking_eval.json` |
+| Figure 1 | `python scripts/make_figures.py results/corpus_stats.json paper/figures` | `paper/figures/*.pdf` |
+
+Results files are written through `osaudit run`, which records the command, the sha256 of each
+input and the commit in a `provenance` block:
+
+```bash
+pip install -r requirements.txt
+osaudit run --input scripts/data/filtered_relevant.csv --input epstracked-ui/src/data/dataset.json \
+  -o results/corpus_stats.json -- python3 scripts/paper_stats.py scripts/data/filtered_relevant.csv epstracked-ui/src/data/dataset.json
+osaudit run --input data/annotations -o results/trafficking_eval.json -- python3 scripts/eval_metrics.py data/annotations
+osaudit            # silent and exit 0 when every number is traced
+```
+
+**Data.** The emails come from the U.S. House Oversight Committee's November 12, 2025 release
+of Epstein estate documents, as threaded by the Hugging Face dataset
+`notesbymuneeb/epstein-emails` (`scripts/sample_data.py`). The relevance filter
+(`scripts/filtering_prompt.py`) kept the 896 threads in `scripts/data/filtered_relevant.csv`;
+the extraction pipeline (`scripts/Entity Extraction/Jason_entity_extraction_Round4.py`,
+Claude Haiku 4.5) produced the final events in `epstracked-ui/src/data/dataset.json`.
+
+**Hand labels.** `data/annotations/round{3,4,6,7}_trafficking_labels.xlsx` are the annotation
+workbooks for the evaluated calibration rounds, exported from the team's shared drive; the
+labeling criteria are in the paper. `data/annotations/evaluation_results_as_reported.csv` is the
+team's original summary sheet, kept for transparency: some of its values differ from those
+recomputed by `scripts/eval_metrics.py`, and the paper reports the recomputed ones.

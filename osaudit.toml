@@ -6,3 +6,363 @@ tex = ["paper/main.tex"]
 [results]
 files = ["results/*.json"]
 instruments = ["scripts/paper_stats.py", "scripts/eval_metrics.py"]
+
+[[numbers.allow]]
+value = "50"
+reason = "LaTeX colour-mixing ratio in the preamble (blue!50!black), not a number of the study"
+file = "paper/main.tex"
+line = 31
+occurrence = 1
+
+[[numbers.allow]]
+value = "50"
+reason = "LaTeX colour-mixing ratio in the preamble (blue!50!black), not a number of the study"
+file = "paper/main.tex"
+line = 31
+occurrence = 2
+
+[[numbers.allow]]
+value = "3.5"
+reason = "page count of the DOJ release, published by the cited press release"
+file = "paper/main.tex"
+line = 78
+
+[[numbers.allow]]
+value = "19"
+reason = "date the Act was signed (November 19), a calendar date"
+file = "paper/main.tex"
+line = 105
+
+[[numbers.allow]]
+value = "2025"
+reason = "year of a calendar date"
+file = "paper/main.tex"
+line = 105
+
+[[numbers.allow]]
+value = "30"
+reason = "date of the DOJ statement (January 30), a calendar date"
+file = "paper/main.tex"
+line = 107
+
+[[numbers.allow]]
+value = "2026"
+reason = "year of a calendar date"
+file = "paper/main.tex"
+line = 108
+
+[[numbers.allow]]
+value = "3.5"
+reason = "page count of the DOJ release, published by the cited press release"
+file = "paper/main.tex"
+line = 108
+
+[[numbers.allow]]
+value = "12"
+reason = "date of the House Oversight release (November 12), a calendar date"
+file = "paper/main.tex"
+line = 109
+
+[[numbers.allow]]
+value = "2025"
+reason = "year of a calendar date"
+file = "paper/main.tex"
+line = 109
+
+[[numbers.allow]]
+value = "2026"
+reason = "year in which the cited tools were updated, a calendar date"
+file = "paper/main.tex"
+line = 183
+
+[[numbers.allow]]
+value = "2025"
+reason = "year of the House Oversight release, a calendar date"
+file = "paper/main.tex"
+line = 198
+
+[[numbers.allow]]
+value = "5,082"
+reason = "number of threads in the public source dataset, published on its dataset card"
+file = "paper/main.tex"
+line = 199
+
+[[numbers.allow]]
+value = "5,000"
+reason = "sample size, a parameter of the sampling step (scripts/sample_data.py, n)"
+file = "paper/main.tex"
+line = 204
+
+[[numbers.allow]]
+value = "5"
+reason = "upper end of the relevance scale, a parameter of the method"
+file = "paper/main.tex"
+line = 205
+
+[[numbers.allow]]
+value = "5"
+reason = "level of the relevance scale, a parameter of the method"
+file = "paper/main.tex"
+line = 206
+
+[[numbers.allow]]
+value = "3"
+reason = "relevance threshold and scale level, parameters of the method"
+file = "paper/main.tex"
+line = 207
+occurrence = 1
+
+[[numbers.allow]]
+value = "3"
+reason = "relevance threshold and scale level, parameters of the method"
+file = "paper/main.tex"
+line = 207
+occurrence = 2
+
+[[numbers.allow]]
+value = "5"
+reason = "level of the relevance scale, a parameter of the method"
+file = "paper/main.tex"
+line = 207
+
+[[numbers.allow]]
+value = "2"
+reason = "label of an extraction layer (Layer 2), not a measurement"
+file = "paper/main.tex"
+line = 219
+
+[[numbers.allow]]
+value = "4.5"
+reason = "version of the language model used (Claude Haiku 4.5)"
+file = "paper/main.tex"
+line = 240
+
+[[numbers.allow]]
+value = "2"
+reason = "label of a pipeline stage (Stage 2), not a measurement"
+file = "paper/main.tex"
+line = 251
+
+[[numbers.allow]]
+value = "2"
+reason = "label of an extraction layer (Layer 2), not a measurement"
+file = "paper/main.tex"
+line = 254
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a pipeline stage (Stage 3), not a measurement"
+file = "paper/main.tex"
+line = 262
+
+[[numbers.allow]]
+value = "0.5"
+reason = "Jaccard similarity threshold, a parameter of the method"
+file = "paper/main.tex"
+line = 264
+
+[[numbers.allow]]
+value = "2"
+reason = "label of an extraction layer (Layer 2), not a measurement"
+file = "paper/main.tex"
+line = 264
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a pipeline stage (Stage 3), not a measurement"
+file = "paper/main.tex"
+line = 268
+
+[[numbers.allow]]
+value = "8601"
+reason = "name of the ISO 8601 date standard"
+file = "paper/main.tex"
+line = 270
+
+[[numbers.allow]]
+value = "0.5"
+reason = "flagging threshold, a parameter of the method"
+file = "paper/main.tex"
+line = 282
+
+[[numbers.allow]]
+value = "0.05"
+reason = "model score quoted from a development-round output as an example of a failure mode"
+file = "paper/main.tex"
+line = 315
+
+[[numbers.allow]]
+value = "0.05"
+reason = "model score quoted from a development-round output as an example of a failure mode"
+file = "paper/main.tex"
+line = 321
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 341
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 341
+
+[[numbers.allow]]
+value = "0.75"
+reason = "target F1 fixed before evaluation, a parameter of the protocol"
+file = "paper/main.tex"
+line = 342
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 342
+
+[[numbers.allow]]
+value = "5"
+reason = "level of the relevance scale, a parameter of the method"
+file = "paper/main.tex"
+line = 367
+
+[[numbers.allow]]
+value = "2008"
+reason = "year of a calendar date"
+file = "paper/main.tex"
+line = 369
+
+[[numbers.allow]]
+value = "2021"
+reason = "year of a court conviction, a calendar date"
+file = "paper/main.tex"
+line = 390
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 397
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 397
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 398
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 399
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 402
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 403
+
+[[numbers.allow]]
+value = "0.75"
+reason = "target F1 fixed before evaluation, a parameter of the protocol"
+file = "paper/main.tex"
+line = 404
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 404
+occurrence = 1
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 404
+occurrence = 2
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 404
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 405
+
+[[numbers.allow]]
+value = "3"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 414
+
+[[numbers.allow]]
+value = "6"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 416
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 417
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 418
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 419
+
+[[numbers.allow]]
+value = "7"
+reason = "label of a calibration round, not a measurement"
+file = "paper/main.tex"
+line = 440
+
+[[numbers.allow]]
+value = "2"
+reason = "item number of a list, not a measurement"
+file = "paper/main.tex"
+line = 455
+
+[[numbers.allow]]
+value = "3"
+reason = "item number of a list, not a measurement"
+file = "paper/main.tex"
+line = 456
+
+[[numbers.allow]]
+value = "5"
+reason = "item number of a list, not a measurement"
+file = "paper/main.tex"
+line = 460
+
+[[numbers.allow]]
+value = "329"
+reason = "course number (CS 329), not a measurement"
+file = "paper/main.tex"
+line = 478

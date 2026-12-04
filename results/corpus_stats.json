@@ -1,0 +1,85 @@
+{
+ "filter": {
+  "threads_retained": 896,
+  "score_3": 310,
+  "score_4": 469,
+  "score_5": 117
+ },
+ "corpus": {
+  "threads_with_events": 787,
+  "events": 2599,
+  "entities": 515,
+  "flagged": 1025,
+  "flagged_share": 0.3944,
+  "mean_event_likelihood": 0.3764,
+  "untyped_events": 1,
+  "reported_or_communicative_share": 0.7407
+ },
+ "event_types": {
+  "communicative": 884,
+  "concealment": 186,
+  "financial": 57,
+  "realized": 211,
+  "relational": 219,
+  "reported_allegation": 1041,
+  "untyped": 1
+ },
+ "flagged_by_type": {
+  "communicative": 224,
+  "concealment": 103,
+  "financial": 13,
+  "realized": 41,
+  "relational": 35,
+  "reported_allegation": 609,
+  "untyped": 0
+ },
+ "flag_rate_by_type": {
+  "communicative": 0.2534,
+  "concealment": 0.5538,
+  "financial": 0.2281,
+  "realized": 0.1943,
+  "relational": 0.1598,
+  "reported_allegation": 0.585
+ },
+ "entities": {
+  "epstein": {
+   "events": 1750,
+   "as_actor": 1166,
+   "flagged": 759,
+   "flag_share": 0.4337,
+   "mean_likelihood": 0.4059
+  },
+  "maxwell": {
+   "events": 127,
+   "as_actor": 62,
+   "flagged": 85,
+   "flag_share": 0.6693,
+   "mean_likelihood": 0.5577
+  },
+  "highest_mean_likelihood": "Ghislaine Maxwell",
+  "epstein_maxwell_shared_events": 48
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python3",
+   "scripts/paper_stats.py",
+   "scripts/data/filtered_relevant.csv",
+   "epstracked-ui/src/data/dataset.json"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "scripts/data/filtered_relevant.csv",
+    "sha256": "d55769c1e4184984310f7d0e0ff13d1444fda8792e45dc310e928df2723f6a85"
+   },
+   {
+    "path": "epstracked-ui/src/data/dataset.json",
+    "sha256": "ff74c8b98b5d43b0775d1b5442f590365a272a54d11cd9764303d4f7f858b755"
+   }
+  ],
+  "commit": "2b5047f8eb529ebe23230d71f18be55dfc58a888",
+  "now": "2026-12-04T03:17:20+00:00",
+  "osaudit": "0.7.0"
+ }
+}
