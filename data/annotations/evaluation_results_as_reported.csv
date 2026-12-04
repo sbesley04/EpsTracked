@@ -1,0 +1,7 @@
+File,Progress + Name,Precision,Recall,F1
+extraction_results_round3,Done - Esther,0.4230769231,0.9166666667,0.5789473684
+exrractrion_results_round4,Done - Brady,0.75,0.75,0.75
+extraction_results_round6,Done - Esther,0.8,0.9,0.8470588235
+extraction_results_round7,Done - Brady,0.786,0.759,0.772
+extraction_results_round7,Done - Esther,0.96,0.6486486486,0.7741935484
+extraction_results_round7,Average,0.873,0.7038243243,0.7730967742
