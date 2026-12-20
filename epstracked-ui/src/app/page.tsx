@@ -5,6 +5,7 @@ import {
   getFlaggedEvents,
 } from "@/lib/data";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "@/lib/types";
+import { yearOf } from "@/lib/format";
 import StatCard from "@/components/StatCard";
 import DashboardCharts from "@/components/DashboardCharts";
 import RecentFlagged from "@/components/RecentFlagged";
@@ -50,8 +51,8 @@ export default function DashboardPage() {
   // Timeline data (events by normalized year)
   const timelineMap: Record<string, { total: number; flagged: number }> = {};
   events.forEach((e) => {
-    if (e.dateNormalized) {
-      const year = e.dateNormalized.substring(0, 4);
+    const year = yearOf(e.dateNormalized);
+    if (year) {
       if (!timelineMap[year]) timelineMap[year] = { total: 0, flagged: 0 };
       timelineMap[year].total++;
       if (e.traffickingFlag) timelineMap[year].flagged++;
@@ -60,6 +61,14 @@ export default function DashboardPage() {
   const timelineData = Object.entries(timelineMap)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([year, data]) => ({ year, ...data }));
+
+  // Entities are not stored in rank order; rank by event count.
+  const topEntities = [...entities]
+    .sort((a, b) => b.totalEvents - a.totalEvents)
+    .slice(0, 8);
+  const topFlagged = [...flagged]
+    .sort((a, b) => b.traffickingLikelihood - a.traffickingLikelihood)
+    .slice(0, 8);
 
   return (
     <div className="p-4 md:p-8">
@@ -124,8 +133,8 @@ export default function DashboardPage() {
 
       {/* Bottom panels */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mt-4 md:mt-6">
-        <RecentFlagged events={flagged.slice(0, 8)} />
-        <TopEntities entities={entities.slice(0, 8)} />
+        <RecentFlagged events={topFlagged} />
+        <TopEntities entities={topEntities} />
       </div>
     </div>
   );

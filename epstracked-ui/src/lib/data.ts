@@ -1,4 +1,5 @@
 import dataset from "@/data/dataset.json";
+import { yearOf } from "./format";
 import type { Dataset, EpsEvent, Entity, Connection, Summary } from "./types";
 
 const data = dataset as unknown as Dataset;
@@ -70,9 +71,8 @@ export function getEntityTimeline(entityId: string): {
   const events = getEventsByEntity(entityId);
   const map: Record<string, { total: number; flagged: number }> = {};
   events.forEach((e) => {
-    if (!e.dateNormalized) return;
-    const year = e.dateNormalized.substring(0, 4);
-    if (!/^\d{4}$/.test(year)) return;
+    const year = yearOf(e.dateNormalized);
+    if (!year) return;
     if (!map[year]) map[year] = { total: 0, flagged: 0 };
     map[year].total++;
     if (e.traffickingFlag) map[year].flagged++;
@@ -82,24 +82,4 @@ export function getEntityTimeline(entityId: string): {
     .map(([year, v]) => ({ year, ...v }));
 }
 
-export function getLikelihoodLevel(likelihood: number): {
-  label: string;
-  color: string;
-  bg: string;
-} {
-  if (likelihood >= 0.7)
-    return { label: "High", color: "text-red-400", bg: "bg-red-500/20" };
-  if (likelihood >= 0.4)
-    return {
-      label: "Medium",
-      color: "text-amber-400",
-      bg: "bg-amber-500/20",
-    };
-  if (likelihood >= 0.2)
-    return { label: "Low", color: "text-blue-400", bg: "bg-blue-500/20" };
-  return {
-    label: "Minimal",
-    color: "text-slate-400",
-    bg: "bg-slate-500/20",
-  };
-}
+export { getLikelihoodLevel } from "./format";

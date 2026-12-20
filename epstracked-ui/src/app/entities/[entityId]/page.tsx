@@ -6,6 +6,7 @@ import {
 } from "@/lib/data";
 import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "@/lib/types";
 import { notFound } from "next/navigation";
+import { decodeParam, entityHref, eventHref, truncate } from "@/lib/format";
 import Link from "next/link";
 import EventTypeBadge from "@/components/EventTypeBadge";
 import LikelihoodBadge from "@/components/LikelihoodBadge";
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export default async function EntityDetailPage({ params }: Props) {
-  const { entityId } = await params;
+  const entityId = decodeParam((await params).entityId);
   const entity = getEntityById(entityId);
   if (!entity) return notFound();
 
@@ -85,7 +86,7 @@ export default async function EntityDetailPage({ params }: Props) {
               {events.map((event, index) => (
                 <Link
                   key={`${event.eventId}-${index}`}
-                  href={`/events/${event.eventId}`}
+                  href={eventHref(event.eventId)}
                   className="block px-5 py-3 transition-colors hover:bg-[#1e1e35]"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -100,7 +101,7 @@ export default async function EntityDetailPage({ params }: Props) {
                         <EventTypeBadge type={event.eventType} />
                       </div>
                       <p className="text-xs truncate" style={{ color: "#9999b5" }}>
-                        {event.eventDescription.substring(0, 120)}...
+                        {truncate(event.eventDescription, 120)}
                       </p>
                     </div>
                     <LikelihoodBadge value={event.traffickingLikelihood} />
@@ -127,7 +128,7 @@ export default async function EntityDetailPage({ params }: Props) {
                   return (
                     <Link
                       key={`${conn.source}-${conn.target}`}
-                      href={`/entities/${otherId}`}
+                      href={entityHref(otherId)}
                       className="flex items-center justify-between p-2.5 rounded-lg transition-colors hover:bg-[#1e1e35]"
                     >
                       <div>

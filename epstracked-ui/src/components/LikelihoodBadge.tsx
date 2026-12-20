@@ -1,6 +1,6 @@
 "use client";
 
-import { getLikelihoodLevel } from "@/lib/data";
+import { getLikelihoodLevel } from "@/lib/format";
 
 interface LikelihoodBadgeProps {
   value: number;

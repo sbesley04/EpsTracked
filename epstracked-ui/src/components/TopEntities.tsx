@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Entity } from "@/lib/types";
 import LikelihoodBadge from "./LikelihoodBadge";
+import { entityHref } from "@/lib/format";
 
 interface TopEntitiesProps {
   entities: Entity[];
@@ -30,7 +31,7 @@ export default function TopEntities({ entities }: TopEntitiesProps) {
         {entities.map((entity) => (
           <Link
             key={entity.id}
-            href={`/entities/${entity.id}`}
+            href={entityHref(entity.id)}
             className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-[#1e1e35]"
           >
             <div className="min-w-0">

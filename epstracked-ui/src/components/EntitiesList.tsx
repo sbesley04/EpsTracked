@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Entity } from "@/lib/types";
 import { EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "@/lib/types";
 import LikelihoodBadge from "./LikelihoodBadge";
+import { entityHref } from "@/lib/format";
 import { Search } from "lucide-react";
 
 interface EntitiesListProps {
@@ -86,7 +87,7 @@ export default function EntitiesList({ entities }: EntitiesListProps) {
         {filtered.map((entity) => (
           <Link
             key={entity.id}
-            href={`/entities/${entity.id}`}
+            href={entityHref(entity.id)}
             className="rounded-xl border p-5 transition-colors hover:bg-[#1e1e35] block"
             style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
           >

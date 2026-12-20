@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
+import { getSummary } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "EpsTracked — Document Analysis Dashboard",
@@ -20,6 +21,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { totalEvents, flaggedEvents, totalEntities, totalThreads } =
+    getSummary();
   return (
     <html lang="en" className="h-full antialiased">
       <body
@@ -30,7 +33,9 @@ export default function RootLayout({
           fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         }}
       >
-        <Sidebar />
+        <Sidebar
+          summary={{ totalEvents, flaggedEvents, totalEntities, totalThreads }}
+        />
         <MobileNav />
         <main className="flex-1 md:ml-64 min-h-screen pt-[calc(3.5rem+env(safe-area-inset-top,0px))] md:pt-0 pb-20 md:pb-0">
           {children}

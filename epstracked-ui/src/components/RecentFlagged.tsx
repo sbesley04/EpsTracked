@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { EpsEvent } from "@/lib/types";
 import EventTypeBadge from "./EventTypeBadge";
 import LikelihoodBadge from "./LikelihoodBadge";
+import { eventHref, truncate } from "@/lib/format";
 
 interface RecentFlaggedProps {
   events: EpsEvent[];
@@ -31,7 +32,7 @@ export default function RecentFlagged({ events }: RecentFlaggedProps) {
         {events.map((event, index) => (
           <Link
             key={`${event.eventId}-${index}`}
-            href={`/events/${event.eventId}`}
+            href={eventHref(event.eventId)}
             className="block px-5 py-3 transition-colors hover:bg-[#1e1e35]"
           >
             <div className="flex items-start justify-between gap-3">
@@ -46,7 +47,7 @@ export default function RecentFlagged({ events }: RecentFlaggedProps) {
                   </span>
                 </div>
                 <p className="text-xs truncate" style={{ color: "#9999b5" }}>
-                  {event.eventDescription.substring(0, 100)}...
+                  {truncate(event.eventDescription, 100)}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1 flex-shrink-0">

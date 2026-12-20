@@ -1,70 +1,70 @@
 import Link from "next/link";
 import { getEntityById, getEntityTimeline } from "@/lib/data";
+import { entityHref } from "@/lib/format";
 import EntityTimelineChart from "@/components/EntityTimelineChart";
 import { BookOpen, ArrowUpRight } from "lucide-react";
 
 interface NarrativeEntity {
   id: string;
   heading: string;
-  summary: string;
   paragraphs: string[];
 }
 
+// Figures in these paragraphs were checked against src/data/dataset.json.
+// The headline stats line under each heading is computed from the data.
 const NARRATIVES: NarrativeEntity[] = [
   {
     id: "ENT_000001",
     heading: "Jeffrey Epstein",
-    summary:
-      "2,261 total events · 932 flagged (41%) · Avg risk: 41%",
     paragraphs: [
-      "The most central figure in the corpus. Appears as actor in 1,166 events and recipient in 584, spanning 1990–2019.",
-      "Over 40% of all events involving Epstein were flagged for trafficking indicators — the highest absolute count of any entity. His top co-occurring entity is Anonymous Victim (685 interactions, 57% flagged), followed by Ghislaine Maxwell (48 interactions, 55% flagged).",
+      "The most central figure in the corpus. Appears as actor in 1,166 events and recipient in 584; dated events span 1981–2019.",
+      "Over 40% of all events involving Epstein were flagged for trafficking indicators — the highest absolute count of any entity. His top co-occurring entity is the unnamed accuser (685 interactions, 65% flagged), followed by Michael Wolff (113) and John Sullivan (110). He shares 48 interactions with Ghislaine Maxwell (69% flagged).",
       "Top recurring indicators include procurement of young women, massage/entertainment pretexts, and transportation logistics for unnamed individuals.",
-      "Most active years: 2005–2008 (post-plea deal period) and 2015–2019 (media exposure period).",
+      "Most active years in the dated record: 2015–2017 (media exposure period), followed by 2011.",
     ],
   },
   {
     id: "ENT_000015",
     heading: "Ghislaine Maxwell",
-    summary: "228 total events · 121 flagged (53%) · Avg risk: 59%",
     paragraphs: [
-      "The highest-risk profile among the top 5. More than half her events are flagged, with an average trafficking likelihood of 59% — the highest of any top entity.",
-      "Appears predominantly in reported allegations (125 events) and communicative events (56). Has 94 co-events with Epstein — the densest direct overlap of any entity.",
+      "The highest-risk profile among the top entities. Two-thirds of her events are flagged, and her average trafficking likelihood is the highest of any entity with 100 or more events.",
+      "Appears predominantly in reported allegations (49 events) and communicative events (37). Shares 48 interactions with Epstein and 40 with the unnamed accuser.",
       "Top indicators: “alleged procurer of young women,” “instruction to appear pre-pubescent,” “procurement.”",
-      "Active primarily 2003–2019, with a spike around the 2015 civil litigation period. Key locations: Florida, New York, Palm Beach.",
+      "Dated events span 1990–2019, concentrated in 2011 and 2015 (the civil litigation period).",
     ],
   },
   {
     id: "ENT_000009",
     heading: "Donald Trump",
-    summary: "187 total events · 62 flagged (33%) · Avg risk: 35%",
     paragraphs: [
-      "Appears predominantly as a recipient of reported allegations (majority event type), most tied to media coverage and civil filings referencing past social ties to Epstein.",
-      "69 events have confirmed dates, spanning 1993–2019. Trafficking-flagged events are concentrated in the reported allegation category rather than direct communicative or realized events, suggesting most risk comes from third-party accounts rather than direct documented interaction.",
-      "Top co-entities beyond Epstein: Bill Clinton, unnamed accusers.",
+      "Appears mostly in reported allegations (128 of 172 events), largely as the actor named in media coverage and civil filings referencing past social ties to Epstein.",
+      "64 events have confirmed dates, spanning 1993–2019 and peaking in 2016. Trafficking-flagged events are concentrated in the reported allegation category rather than direct communicative or realized events, suggesting most risk comes from third-party accounts rather than direct documented interaction.",
+      "Top co-entities: the unnamed accuser (107 interactions) and Jeffrey Epstein (39).",
     ],
   },
   {
     id: "ENT_000011",
     heading: "John Sullivan",
-    summary: "182 total events · 42 flagged (23%) · Avg risk: 28%",
     paragraphs: [
-      "Appears primarily in communicative and relational events — logistics, scheduling, and correspondence. 163 events have confirmed dates spanning 2003–2019.",
-      "Flagged rate (23%) is relatively lower, suggesting a more administrative role. Co-occurs frequently with Epstein in email threads but events are largely operational in nature.",
+      "Appears primarily in communicative events (86) — logistics, scheduling, and correspondence. 133 events have confirmed dates spanning 2003–2019.",
+      "Flagged rate (about a quarter) is relatively low, suggesting a more administrative role. Co-occurs frequently with Epstein (110 interactions) in email threads but events are largely operational in nature.",
       "Trafficking indicators where present tend to involve contextual proximity (same threads as procurement events) rather than direct flagging language.",
     ],
   },
   {
     id: "ENT_000070",
     heading: "Michael Wolff",
-    summary: "175 total events · 35 flagged (20%) · Avg risk: 26%",
     paragraphs: [
-      "Primarily appears as a journalist/author source figure — most events are reported_allegation or communicative type tied to his investigative reporting on the Epstein network.",
-      "Active 2004–2019, with a concentration around 2015–2016 during the media scrutiny period. The 20% flagged rate largely reflects the content he reported on (e.g., accounts of Epstein’s behavior) rather than direct involvement.",
-      "Lowest average risk score among the top 5, consistent with a media intermediary role.",
+      "Primarily appears as a journalist/author source figure — 90 of his 118 events are communicative, nearly all of them with Epstein (113 interactions).",
+      "Active 2004–2019, with a concentration around 2015–2016 during the media scrutiny period. The flagged rate largely reflects the content he reported on (e.g., accounts of Epstein’s behavior) rather than direct involvement.",
+      "Lowest average risk score among the five, consistent with a media intermediary role.",
     ],
   },
 ];
+
+function pct(x: number): string {
+  return `${Math.round(x * 100)}%`;
+}
 
 export default function NarrativePage() {
   const CARD = { background: "#1a1a2e", borderColor: "#2a2a3e" };
@@ -115,12 +115,14 @@ export default function NarrativePage() {
                     className="text-xs md:text-sm mt-1 font-medium"
                     style={{ color: "#a5b4fc" }}
                   >
-                    {n.summary}
+                    {entity
+                      ? `${entity.totalEvents.toLocaleString()} total events · ${entity.flaggedEvents.toLocaleString()} flagged (${pct(entity.flaggedEvents / entity.totalEvents)}) · Avg risk: ${pct(entity.avgTraffickingLikelihood)}`
+                      : "Entity not found in dataset"}
                   </p>
                 </div>
                 {entity && (
                   <Link
-                    href={`/entities/${n.id}`}
+                    href={entityHref(n.id)}
                     className="flex items-center gap-1 text-xs font-medium flex-shrink-0 px-2.5 py-1.5 rounded-lg border transition-colors"
                     style={{
                       borderColor: "#2a2a3e",

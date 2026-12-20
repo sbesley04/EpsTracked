@@ -10,7 +10,6 @@ import {
   FileText,
   BookOpen,
 } from "lucide-react";
-import { getSummary } from "@/lib/data";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -21,9 +20,17 @@ const NAV_ITEMS = [
   { href: "/threads", label: "Threads", icon: FileText },
 ];
 
-export default function Sidebar() {
+interface SidebarProps {
+  summary: {
+    totalEvents: number;
+    flaggedEvents: number;
+    totalEntities: number;
+    totalThreads: number;
+  };
+}
+
+export default function Sidebar({ summary }: SidebarProps) {
   const pathname = usePathname();
-  const summary = getSummary();
 
   return (
     <aside

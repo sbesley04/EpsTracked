@@ -1,5 +1,6 @@
 import { getEventById, getEventsByThread } from "@/lib/data";
 import { notFound } from "next/navigation";
+import { decodeParam, entityHref, eventHref, truncate } from "@/lib/format";
 import Link from "next/link";
 import EventTypeBadge from "@/components/EventTypeBadge";
 import LikelihoodBadge from "@/components/LikelihoodBadge";
@@ -10,7 +11,7 @@ interface Props {
 }
 
 export default async function EventDetailPage({ params }: Props) {
-  const { eventId } = await params;
+  const eventId = decodeParam((await params).eventId);
   const event = getEventById(eventId);
   if (!event) return notFound();
 
@@ -197,7 +198,7 @@ export default async function EventDetailPage({ params }: Props) {
                     {event.subject || "No subject"}
                   </p>
                   <p className="text-xs mt-0.5 font-mono" style={{ color: "#9999b5" }}>
-                    {event.threadId.substring(0, 30)}...
+                    {truncate(event.threadId, 30)}
                   </p>
                 </div>
               </div>
@@ -217,7 +218,7 @@ export default async function EventDetailPage({ params }: Props) {
                 return (
                   <Link
                     key={`${id}-${i}`}
-                    href={`/entities/${id}`}
+                    href={entityHref(id)}
                     className="text-xs px-2.5 py-1 rounded-md transition-colors"
                     style={{ background: "rgba(139, 92, 246, 0.1)", color: "#c4b5fd", border: "1px solid rgba(139, 92, 246, 0.2)" }}
                   >
@@ -238,7 +239,7 @@ export default async function EventDetailPage({ params }: Props) {
                 {otherThreadEvents.slice(0, 5).map((te, i) => (
                   <Link
                     key={`${te.eventId}-${i}`}
-                    href={`/events/${te.eventId}`}
+                    href={eventHref(te.eventId)}
                     className="block p-2 rounded-lg transition-colors hover:bg-[#1e1e35]"
                   >
                     <div className="flex items-center gap-2">
@@ -250,7 +251,7 @@ export default async function EventDetailPage({ params }: Props) {
                       </span>
                     </div>
                     <p className="text-xs truncate mt-0.5" style={{ color: "#9999b5" }}>
-                      {te.eventDescription.substring(0, 80)}...
+                      {truncate(te.eventDescription, 80)}
                     </p>
                   </Link>
                 ))}

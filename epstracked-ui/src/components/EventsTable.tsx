@@ -6,6 +6,7 @@ import type { EpsEvent } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import EventTypeBadge from "./EventTypeBadge";
 import LikelihoodBadge from "./LikelihoodBadge";
+import { eventHref, truncate } from "@/lib/format";
 import {
   Search,
   ChevronDown,
@@ -35,11 +36,6 @@ function SortIcon({
 }) {
   if (sortField !== field) return null;
   return sortDir === "desc" ? <ChevronDown size={14} /> : <ChevronUp size={14} />;
-}
-
-function truncate(text: string, n: number) {
-  if (!text) return "";
-  return text.length > n ? `${text.slice(0, n).trimEnd()}…` : text;
 }
 
 export default function EventsTable({ events }: EventsTableProps) {
@@ -189,7 +185,7 @@ export default function EventsTable({ events }: EventsTableProps) {
         {pageItems.map((event, index) => (
           <Link
             key={`${event.eventId}-${index}`}
-            href={`/events/${event.eventId}`}
+            href={eventHref(event.eventId)}
             className="block rounded-xl border p-3 transition-colors hover:bg-[#1e1e35]"
             style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
           >
@@ -339,7 +335,7 @@ export default function EventsTable({ events }: EventsTableProps) {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <Link href={`/events/${event.eventId}`} className="block">
+                    <Link href={eventHref(event.eventId)} className="block">
                       <p
                         className="font-medium text-sm"
                         style={{ color: "#e4e4ef" }}
@@ -355,7 +351,7 @@ export default function EventsTable({ events }: EventsTableProps) {
                     <EventTypeBadge type={event.eventType} />
                   </td>
                   <td className="px-4 py-3 max-w-xs">
-                    <Link href={`/events/${event.eventId}`}>
+                    <Link href={eventHref(event.eventId)}>
                       <p className="text-xs" style={{ color: "#9999b5" }}>
                         {truncate(event.eventDescription, 120)}
                       </p>
