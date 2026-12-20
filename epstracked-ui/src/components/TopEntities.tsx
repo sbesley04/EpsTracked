@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import type { Entity } from "@/lib/types";
 import LikelihoodBadge from "./LikelihoodBadge";

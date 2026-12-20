@@ -11,7 +11,6 @@ export default function ThreadsPage() {
     eventCount: number;
     flaggedCount: number;
     maxLikelihood: number;
-    avgLikelihood: number;
     entities: Set<string>;
   }> = {};
 
@@ -23,7 +22,6 @@ export default function ThreadsPage() {
         eventCount: 0,
         flaggedCount: 0,
         maxLikelihood: 0,
-        avgLikelihood: 0,
         entities: new Set(),
       };
     }
@@ -31,14 +29,12 @@ export default function ThreadsPage() {
     t.eventCount++;
     if (e.traffickingFlag) t.flaggedCount++;
     t.maxLikelihood = Math.max(t.maxLikelihood, e.traffickingLikelihood);
-    t.avgLikelihood += e.traffickingLikelihood;
     if (e.actor) t.entities.add(e.actor);
     if (e.recipient) t.entities.add(e.recipient);
   });
 
   const threads = Object.values(threadMap).map((t) => ({
     ...t,
-    avgLikelihood: t.eventCount > 0 ? t.avgLikelihood / t.eventCount : 0,
     entityCount: t.entities.size,
     entityNames: Array.from(t.entities).slice(0, 5),
   }));

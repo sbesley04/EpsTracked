@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import type { EpsEvent } from "@/lib/types";
 import EventTypeBadge from "./EventTypeBadge";

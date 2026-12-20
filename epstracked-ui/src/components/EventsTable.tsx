@@ -17,7 +17,6 @@ import {
 
 interface EventsTableProps {
   events: EpsEvent[];
-  title?: string;
 }
 
 type SortField = "traffickingLikelihood" | "dateNormalized" | "actor" | "eventType";

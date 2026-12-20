@@ -3,6 +3,8 @@ import { yearOf } from "./format";
 import type { Dataset, EpsEvent, Entity, Connection, Summary } from "./types";
 
 const data = dataset as unknown as Dataset;
+const eventsById = new Map(data.events.map((e) => [e.eventId, e]));
+const entitiesById = new Map(data.entities.map((e) => [e.id, e]));
 
 export function getAllEvents(): EpsEvent[] {
   return data.events;
@@ -13,7 +15,7 @@ export function getFlaggedEvents(): EpsEvent[] {
 }
 
 export function getEventById(eventId: string): EpsEvent | undefined {
-  return data.events.find((e) => e.eventId === eventId);
+  return eventsById.get(eventId);
 }
 
 export function getEventsByThread(threadId: string): EpsEvent[] {
@@ -31,17 +33,7 @@ export function getAllEntities(): Entity[] {
 }
 
 export function getEntityById(entityId: string): Entity | undefined {
-  return data.entities.find((e) => e.id === entityId);
-}
-
-export function getEntityByName(name: string): Entity | undefined {
-  return data.entities.find(
-    (e) => e.name.toLowerCase() === name.toLowerCase()
-  );
-}
-
-export function getAllConnections(): Connection[] {
-  return data.connections;
+  return entitiesById.get(entityId);
 }
 
 export function getConnectionsForEntity(entityId: string): Connection[] {
@@ -59,10 +51,7 @@ export function getEntityName(entityId: string): string {
   return entity?.name ?? entityId;
 }
 
-/**
- * Timeline of events by year where the given entity is the primary actor.
- * For "narrative" views focused on a specific actor.
- */
+/** Dated events per year in which the entity is the actor or recipient. */
 export function getEntityTimeline(entityId: string): {
   year: string;
   total: number;
@@ -81,5 +70,3 @@ export function getEntityTimeline(entityId: string): {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([year, v]) => ({ year, ...v }));
 }
-
-export { getLikelihoodLevel } from "./format";

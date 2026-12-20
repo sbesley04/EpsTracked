@@ -1,5 +1,3 @@
-"use client";
-
 import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "@/lib/types";
 
 interface EventTypeBadgeProps {

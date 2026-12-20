@@ -10,7 +10,6 @@ interface Thread {
   eventCount: number;
   flaggedCount: number;
   maxLikelihood: number;
-  avgLikelihood: number;
   entityCount: number;
   entityNames: string[];
 }
