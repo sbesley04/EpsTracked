@@ -13,6 +13,7 @@ import {
   ChevronUp,
   ChevronLeft,
   ChevronRight,
+  Download,
 } from "lucide-react";
 
 interface EventsTableProps {
@@ -23,6 +24,49 @@ type SortField = "traffickingLikelihood" | "dateNormalized" | "actor" | "eventTy
 type SortDir = "asc" | "desc";
 
 const PAGE_SIZE = 50;
+
+const CSV_COLUMNS: (keyof EpsEvent)[] = [
+  "eventId",
+  "threadId",
+  "subject",
+  "eventType",
+  "actor",
+  "recipient",
+  "eventDescription",
+  "quotedEvidence",
+  "dateNormalized",
+  "dateConfidence",
+  "locationNormalized",
+  "traffickingFlag",
+  "traffickingLikelihood",
+  "judgementConfidence",
+  "traffickingIndicators",
+  "flagReasoning",
+];
+
+function csvCell(value: unknown): string {
+  let text = String(value ?? "");
+  // Text from the documents must not run as a spreadsheet formula.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function downloadCsv(events: EpsEvent[]) {
+  const rows = [
+    CSV_COLUMNS.join(","),
+    ...events.map((e) => CSV_COLUMNS.map((c) => csvCell(e[c])).join(",")),
+  ];
+  // BOM so Excel opens the file as UTF-8.
+  const blob = new Blob(["\ufeff" + rows.join("\r\n")], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `epstracked-events-${events.length}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 function SortIcon({
   field,
@@ -170,14 +214,25 @@ export default function EventsTable({ events }: EventsTableProps) {
         </select>
       </div>
 
-      {/* Results count */}
-      <p className="text-xs mb-3" style={{ color: "#9999b5" }}>
-        Showing {filtered.length === 0 ? 0 : pageStart + 1}–{pageEnd} of{" "}
-        {filtered.length.toLocaleString()} events
-        {filtered.length !== events.length && (
-          <> (filtered from {events.length.toLocaleString()})</>
-        )}
-      </p>
+      {/* Results count + export */}
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <p className="text-xs" style={{ color: "#9999b5" }}>
+          Showing {filtered.length === 0 ? 0 : pageStart + 1}–{pageEnd} of{" "}
+          {filtered.length.toLocaleString()} events
+          {filtered.length !== events.length && (
+            <> (filtered from {events.length.toLocaleString()})</>
+          )}
+        </p>
+        <button
+          onClick={() => downloadCsv(filtered)}
+          disabled={filtered.length === 0}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: "#1a1a2e", borderColor: "#2a2a3e", color: "#e4e4ef" }}
+          title="Download the filtered events as CSV"
+        >
+          <Download size={14} /> Export CSV
+        </button>
+      </div>
 
       {/* Mobile card list */}
       <div className="md:hidden space-y-2">

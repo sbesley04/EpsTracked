@@ -53,3 +53,8 @@ export function yearOf(dateNormalized: string): string | null {
   const year = (dateNormalized || "").substring(0, 4);
   return /^\d{4}$/.test(year) ? year : null;
 }
+
+/** URL path for a source thread. */
+export function threadHref(threadId: string): string {
+  return `/threads/${encodeURIComponent(threadId)}`;
+}

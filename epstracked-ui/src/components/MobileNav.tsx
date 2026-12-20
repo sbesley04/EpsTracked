@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   FileText,
   BookOpen,
+  FlaskConical,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -46,6 +47,13 @@ export default function MobileNav() {
               EpsTracked
             </h1>
           </div>
+        </Link>
+        <Link
+          href="/methodology"
+          className="ml-auto flex items-center gap-1.5 text-xs font-medium"
+          style={{ color: pathname.startsWith("/methodology") ? "#a5b4fc" : "#9999b5" }}
+        >
+          <FlaskConical size={16} /> Methodology
         </Link>
       </header>
 

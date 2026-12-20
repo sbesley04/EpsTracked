@@ -1,6 +1,6 @@
 import { getEventById, getEventsByThread } from "@/lib/data";
 import { notFound } from "next/navigation";
-import { decodeParam, entityHref, eventHref, truncate } from "@/lib/format";
+import { decodeParam, entityHref, eventHref, threadHref, truncate } from "@/lib/format";
 import Link from "next/link";
 import EventTypeBadge from "@/components/EventTypeBadge";
 import LikelihoodBadge from "@/components/LikelihoodBadge";
@@ -194,9 +194,13 @@ export default async function EventDetailPage({ params }: Props) {
                 <FileText size={14} className="mt-0.5 flex-shrink-0" style={{ color: "#9999b5" }} />
                 <div>
                   <p className="text-xs" style={{ color: "#9999b5" }}>Thread</p>
-                  <p className="text-sm" style={{ color: "#e4e4ef" }}>
+                  <Link
+                    href={threadHref(event.threadId)}
+                    className="text-sm underline decoration-dotted underline-offset-2"
+                    style={{ color: "#a5b4fc" }}
+                  >
                     {event.subject || "No subject"}
-                  </p>
+                  </Link>
                   <p className="text-xs mt-0.5 font-mono" style={{ color: "#9999b5" }}>
                     {truncate(event.threadId, 30)}
                   </p>

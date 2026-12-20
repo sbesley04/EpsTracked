@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   FileText,
   BookOpen,
+  FlaskConical,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/entities", label: "Entities", icon: Users },
   { href: "/flagged", label: "Flagged", icon: AlertTriangle },
   { href: "/threads", label: "Threads", icon: FileText },
+  { href: "/methodology", label: "Methodology", icon: FlaskConical },
 ];
 
 interface SidebarProps {

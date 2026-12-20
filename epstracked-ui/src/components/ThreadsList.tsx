@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import LikelihoodBadge from "./LikelihoodBadge";
+import { threadHref } from "@/lib/format";
 import { Search, FileText } from "lucide-react";
 
 interface Thread {
@@ -51,9 +53,10 @@ export default function ThreadsList({ threads }: ThreadsListProps) {
 
       <div className="space-y-3">
         {filtered.map((thread) => (
-          <div
+          <Link
             key={thread.threadId}
-            className="rounded-xl border p-5 transition-colors hover:bg-[#1e1e35]"
+            href={threadHref(thread.threadId)}
+            className="block rounded-xl border p-5 transition-colors hover:bg-[#1e1e35]"
             style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
           >
             <div className="flex items-start justify-between gap-4">
@@ -96,7 +99,7 @@ export default function ThreadsList({ threads }: ThreadsListProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

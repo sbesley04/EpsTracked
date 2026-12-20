@@ -18,8 +18,15 @@ export function getEventById(eventId: string): EpsEvent | undefined {
   return eventsById.get(eventId);
 }
 
+const eventsByThread = new Map<string, EpsEvent[]>();
+data.events.forEach((e) => {
+  const list = eventsByThread.get(e.threadId);
+  if (list) list.push(e);
+  else eventsByThread.set(e.threadId, [e]);
+});
+
 export function getEventsByThread(threadId: string): EpsEvent[] {
-  return data.events.filter((e) => e.threadId === threadId);
+  return eventsByThread.get(threadId) ?? [];
 }
 
 export function getEventsByEntity(entityId: string): EpsEvent[] {
