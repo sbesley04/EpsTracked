@@ -79,13 +79,19 @@ cut threads, and commit the missing builder. No model calls. Plan:
   check quotes, resolve names. It is resumable, uses batch requests, and records model and prompt version.
 - Documents are split, never truncated.
 - Name resolution never uses pronouns or single words as aliases, and proposes merges for review.
-- The 65 cut threads are re-extracted in full.
+- All DOJ text documents become searchable here. Each gets a type, using a classifier where the source
+  has none. Only emails get event extraction in this stage.
+- The current 896 threads are re-extracted in full once the new pipeline passes the quality gate, so the
+  site never mixes model versions. Until then the current events stay. Old event links go to the thread.
+- The new source also holds House Oversight material, so documents are matched on source file and text
+  hash before loading, to avoid counting the same email twice.
 - A pilot of 500 emails sets the real cost and quality before the full run.
 
-### Stage 3: transcripts and court filings
+### Stage 3: transcripts, court filings and other investigative documents
 
 Split by speaker turn (transcripts) or numbered section (filings). Record who is speaking, whether it is
-sworn testimony, allegation, ruling or argument, and the page and line.
+sworn testimony, allegation, ruling or argument, and the page and line. Interview reports, memos and
+letters are handled here too.
 
 ### Stage 4: financial records and flight logs
 
@@ -114,11 +120,18 @@ identification and no display of the media.
 
 ## Rules for every stage
 
-- **Victim privacy.** Do not process documents DOJ has removed. Before publishing a document's results,
-  confirm it is still listed officially. Screen results for victim names; the list used for screening
-  is never committed to the repository.
-- **Quality gate.** A new document type goes public only after about 100 hand-labeled events reach
-  F1 >= 0.75, the target used in the paper. A model change repeats this check on the existing labels.
+- **Victim privacy.** Do not process documents DOJ has removed. Before publishing anything from a
+  document, confirm it is still listed officially. This covers full text and search, not only events.
+- **Victim names.** Nobody described as a victim or accuser gets a profile or a flagged count. Their name
+  is withheld unless they have identified themselves publicly, for example in a named interview, a book
+  or a lawsuit filed under their own name. When unsure, withhold. The list of withheld names is private
+  and never committed. (Default, pending the author's confirmation.)
+- **Quality gate.** A document type with flagged events goes public only after about 100 hand-labeled
+  events reach F1 >= 0.75, the target used in the paper. The same sample reports how often the people and
+  quotes are right. Tables (Stage 4) and transcripts of media (Stage 6) are not scored, so they need 95%
+  of fields or words correct in 100 checked samples. A type that fails stays unpublished. A model change repeats this check on the existing labels.
+- **Approval is per batch.** This includes the first bulk load. The author sees counts, a random sample of 50
+  events, and every new profile. A name nobody has reviewed shows as text with no profile.
 - **Allegations stay labeled as allegations,** with their source.
 - **Every quote is checked** against the source text, and labeled when it is not exact.
 
@@ -141,8 +154,14 @@ estimate with a measured one.
 
 Database product and schema, job runner, search ranking, and page layouts within the current visual style.
 
-## Open question for the author
+## Open questions for the author
 
-The preprint's entity figures (515 entities; Maxwell in 127 events and 48 shared with Epstein) come from
+**Victim policy.** Confirm the default under "Rules for every stage". It must be settled before Task 3 of
+Stage 1.
+
+**Spending limit.** Set one before the Stage 2 full run, for model use and for monthly hosting. Hosting a
+searchable archive of 1.43 million documents is not in the estimate above.
+
+**The paper.** The preprint's entity figures (515 entities; Maxwell in 127 events and 48 shared with Epstein) come from
 the merged profiles. Stage 1 keeps the paper's inputs frozen so its numbers still reproduce. Whether to
 revise the paper is the author's decision.

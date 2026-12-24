@@ -12,6 +12,7 @@
 
 ## Global Constraints
 
+- Victims and accusers never get a profile or a flagged count. Names withheld under the design's victim policy live only in a private file, never in the repository, a commit message or test output.
 - No model or network calls in `pipeline/`. The same inputs must give a byte-identical output.
 - `data/frozen/paper_dataset.json` is never edited (sha256 `ff74c8b98b5d43b0775d1b5442f590365a272a54d11cd9764303d4f7f858b755`).
 - An old `ENT_` id is never evidence of who someone is. Only the name on the event is.
@@ -48,11 +49,11 @@
 **Interfaces:**
 - Produces: `WITHHELD_ENTITY_IDS: ReadonlySet<string>` in `data.ts`; Task 5 deletes it.
 
-- [ ] **Step 1: Add the set**, with exactly these ids: `ENT_000000`, `ENT_000003`, `ENT_000007`, `ENT_000011`, `ENT_000012`, `ENT_000015`, `ENT_000048`, `ENT_000054`, `ENT_000107`, `ENT_000255`, `ENT_000284`. Comment: these profiles mix events about different people.
+- [ ] **Step 1: Add the set**, with exactly these ids: `ENT_000000`, `ENT_000003`, `ENT_000007`, `ENT_000011`, `ENT_000012`, `ENT_000015`, `ENT_000048`, `ENT_000054`, `ENT_000107`, `ENT_000255`, `ENT_000284`, `null`. Comment: these profiles mix events about different people.
 - [ ] **Step 2: Apply it.** `getEntityById` returns `undefined`, and `getAllEntities` and `getConnectionsForEntity` leave out, any withheld id. The overview, entity list and thread sidebar then follow without changes.
 - [ ] **Step 3: Remove links to withheld profiles.** In the event page's "Named in this thread" list, show a name as plain text when `getEntityById(id)` is undefined.
 - [ ] **Step 4: Edit the narrative page.** Delete the John Sullivan section. The Maxwell section disappears through `getEntityById`. Remove sentences that cite "the unnamed accuser". Change "five people" to "people".
-- [ ] **Step 5: Verify.** Run the site checks, then `npm run start` and confirm `/entities/ENT_000011` returns 404, `/entities/ENT_000001` returns 200, and `/narrative` does not contain "Sullivan".
+- [ ] **Step 5: Verify.** Run the site checks, then `npm run start` and confirm `/entities/ENT_000011` and `/entities/null` return 404, `/entities/ENT_000001` returns 200, and `/narrative` does not contain "Sullivan".
 - [ ] **Step 6: Commit** as `Withhold entity profiles that mix different people`.
 
 ### Task 2: Freeze the paper's inputs and check quotes
@@ -113,7 +114,8 @@ def test_counts_on_real_data():
 **Interfaces:**
 - Produces:
   - `NameRow(surface: str, display: str, canonical: tuple[str, ...], kind: str, note: str)`, a frozen dataclass
-  - `load_names(path: str) -> dict[str, NameRow]`, keyed by `surface`; raises `ValueError` on a duplicate surface or unknown kind
+  - `load_names(path: str, private_path: str | None = None) -> dict[str, NameRow]`, keyed by `surface`, combining both files; raises `ValueError` on a duplicate surface or unknown kind
+  - `load_withheld_terms(private_path: str) -> list[str]`, the names to remove from free text
   - `slugify(name: str) -> str`, for example `"Marie Villafaña"` to `"marie-villafana"`
 
 **The table.** Columns: `surface,display,canonical,kind,note`. One row for each distinct stripped `actor` or `recipient` value in the frozen dataset: 702 rows, including the blank one.
@@ -121,22 +123,27 @@ def test_counts_on_real_data():
 | kind | Use for | canonical | Profile |
 |---|---|---|---|
 | `person`, `organization` | An identified party | Full name; several joined with `\|` | Yes |
+| `accuser` | A victim or accuser who has publicly identified themselves; `display` is their name | empty | No |
 | `unnamed` | A described but unidentified person or group ("unnamed woman", "Jane Doe") | empty | No |
 | `unknown` | Blank, "unknown sender" and similar | empty | No |
 | `ambiguous` | A single name or fragment that could be several people ("Michael", "Leon", "J") | empty | No |
 
+**Private file.** Rows whose surface names a victim or accuser who has not publicly identified themselves go in a CSV outside the repository, at the path in `EPSTRACKED_PRIVATE_NAMES`. It has the same columns plus `withheld_terms` (joined with `|`). Those rows are `unnamed`, with a `display` such as "unnamed accuser". `*.private.csv` is added to `.gitignore`. Tests that need the full table skip when the variable is unset; the author's run must not skip them.
+
 - [ ] **Step 1: Write the failing tests**
 
 ```python
-import json, re
+import json, os, re
 import pytest
 from pipeline.names import load_names, slugify
 
-NAMES = load_names("data/curation/names.csv")
+PRIVATE = os.environ.get("EPSTRACKED_PRIVATE_NAMES")
+NAMES = load_names("data/curation/names.csv", PRIVATE)
 PROFILE_KINDS = {"person", "organization"}
 
 def words(s): return set(re.findall(r"[^\W\d_]{3,}", s.lower()))
 
+@pytest.mark.skipif(not PRIVATE, reason="needs the private name file")
 def test_every_name_in_the_data_has_exactly_one_row():
     with open("data/frozen/paper_dataset.json", encoding="utf-8") as fh:
         events = [e for e in json.load(fh)["events"] if e["eventId"]]
@@ -180,7 +187,7 @@ def test_slugs_are_unique():
 - [ ] **Step 4: Fill in the table.** Decide each row from its name and events, reading the thread when unsure. Merge spelling variants of one person ("Alexander Acosta" and "Alex Acosta") only when the threads agree, and say so in `note`. When still unsure, use `ambiguous`. For `unnamed` rows, `display` drops anything in parentheses, because some of those contain names. Ignore the old ids.
 - [ ] **Step 5: Document** the columns and rules in `data/curation/README.md`.
 - [ ] **Step 6: Run the tests.** Expected: all pass.
-- [ ] **Step 7: Author review.** List for the author every `person` row with 5 or more events, and every merge of differing names. Apply their corrections before continuing.
+- [ ] **Step 7: Author review.** List for the author every `person` row with 5 or more events, every merge of differing names, and every `accuser` row. Apply their corrections before continuing.
 - [ ] **Step 8: Commit** as `Add reviewed name table`.
 
 ### Task 4: Build the corrected dataset
@@ -191,7 +198,7 @@ def test_slugs_are_unique():
 
 **Interfaces:**
 - Consumes: `match_quote`, `load_names`, `slugify`
-- Produces: `build(original: dict, sources: dict[str, str], names: dict[str, NameRow]) -> dict`, and the command `python -m pipeline.build_dataset`, which writes the site's dataset with `ensure_ascii=False`
+- Produces: `build(original: dict, sources: dict[str, str], names: dict[str, NameRow], withheld: list[str]) -> dict`, and the command `python -m pipeline.build_dataset`, which writes the site's dataset with `ensure_ascii=False`
 - Output keys: `events`, `entities`, `connections`, `summary`, `legacyIds`
 
 **Output changes**
@@ -202,9 +209,11 @@ def test_slugs_are_unique():
 - Entity: `id` (slug), `name`, `kind`, `asActor`, `asRecipient`, `totalEvents` (distinct events), `flaggedEvents`, `connectionCount`, `connections`, `eventTypes`. No average likelihood.
 - Connection: one per pair of different entities in the same event, `source < target`, with `count` and `flaggedCount`.
 - `legacyIds`: old id to slug, only when at least 90% of that id's links resolve to that one slug.
+- Quotes are compared first. Then each withheld term is replaced with "[name withheld]" in every text field, matching whole words in any case.
+- The command stops with an error when `EPSTRACKED_PRIVATE_NAMES` is unset.
 - The record with an empty `eventId` is dropped. Lists are sorted by id, events in original order.
 
-- [ ] **Step 1: Write the failing tests**, using a module fixture `DATA` that calls `build` on the real inputs
+- [ ] **Step 1: Write the failing tests**, using a module fixture `DATA` that calls `build` on the real inputs. The module skips when `EPSTRACKED_PRIVATE_NAMES` is unset
 
 ```python
 def test_totals():
@@ -235,11 +244,20 @@ def test_old_ids_redirect_only_when_safe():
     for old_id in ("ENT_000000", "ENT_000007", "ENT_000011", "ENT_000012"):
         assert old_id not in DATA["legacyIds"]
 
+def test_withheld_names_do_not_appear():
+    text = json.dumps(DATA, ensure_ascii=False)
+    leaks = sum(bool(re.search(rf"\b{re.escape(t)}\b", text, re.I)) for t in WITHHELD)
+    assert leaks == 0  # a count, so a failure does not print a name
+
+def test_accusers_have_no_profile():
+    shown = {slugify(r.display) for r in NAMES.values() if r.kind == "accuser"}
+    assert not shown & {e["id"] for e in DATA["entities"]}
+
 def test_no_person_level_scores():
     assert all("avgTraffickingLikelihood" not in e for e in DATA["entities"])
 
 def test_build_is_repeatable_and_committed():
-    assert build(ORIGINAL, SOURCES, NAMES) == DATA
+    assert build(ORIGINAL, SOURCES, NAMES, WITHHELD) == DATA
     assert json.load(open("epstracked-ui/src/data/dataset.json", encoding="utf-8")) == DATA
 ```
 
@@ -250,7 +268,7 @@ def test_build_is_repeatable_and_committed():
 ### Task 5: Show the corrected data
 
 **Files:**
-- Modify: `epstracked-ui/src/lib/types.ts`, `src/lib/data.ts`, `src/app/entities/[entityId]/page.tsx`, `src/app/events/[eventId]/page.tsx`, `src/app/threads/[threadId]/page.tsx`, `src/components/Quote.tsx`, `src/components/EventsTable.tsx`, and any other file `tsc` reports
+- Modify: `epstracked-ui/src/lib/types.ts`, `src/lib/data.ts`, `src/app/entities/[entityId]/page.tsx`, `src/app/events/[eventId]/page.tsx`, `src/app/threads/[threadId]/page.tsx`, `src/components/Quote.tsx`, `src/components/EventsTable.tsx`, `src/app/narrative/page.tsx`, and any other file `tsc` reports
 
 **Interfaces:**
 - Consumes: the Task 4 output
@@ -258,17 +276,19 @@ def test_build_is_repeatable_and_committed():
 
 - [ ] **Step 1: Update the types** to match Task 4, and delete `WITHHELD_ENTITY_IDS`.
 - [ ] **Step 2: Use `entityIdsOf`** wherever a page compares or collects the old id fields.
-- [ ] **Step 3: Old links.** On an entity page, an id found by `resolveLegacyId` calls `permanentRedirect` to the new page. Any other unknown id is a 404.
-- [ ] **Step 4: Names without a profile** show as plain text everywhere, including "Named in this thread".
-- [ ] **Step 5: Label quotes** wherever one is shown. `exact`: no label. `close`: "Wording differs slightly from the source." `unmatched`: no quotation styling, and "Model's paraphrase. These words were not found in the source text."
-- [ ] **Step 6: Label cut threads** on thread and event pages: "Only the first 4,000 characters of this thread were analyzed."
-- [ ] **Step 7: Verify.** Run the site checks. Then with `npm run start` and Playwright, confirm:
+- [ ] **Step 3: Narrative ids.** Change the `ENT_` ids in `narrative/page.tsx` to slugs. `tsc` cannot catch these, and the page silently drops a person it cannot find.
+- [ ] **Step 4: Old links.** On an entity page, an id found by `resolveLegacyId` calls `permanentRedirect` to the new page. Any other unknown id is a 404.
+- [ ] **Step 5: Names without a profile** show as plain text everywhere, including "Named in this thread".
+- [ ] **Step 6: Label quotes** wherever one is shown. `exact`: no label. `close`: "Wording differs slightly from the source." `unmatched`: no quotation styling, and "Model's paraphrase. These words were not found in the source text."
+- [ ] **Step 7: Label cut threads** on thread and event pages: "Only the first 4,000 characters of this thread were analyzed."
+- [ ] **Step 8: Verify.** Run the site checks. Then with `npm run start` and Playwright, confirm:
   - `/entities/ENT_000001` ends at `/entities/jeffrey-epstein`
   - `/entities/ENT_000011` returns 404
   - `/entities/john-sullivan` shows 1 event
+  - `/narrative` shows a section for every person listed in the file
   - an event with two unidentified parties, one `unmatched` quote and one cut thread each show the right text
   - no page scrolls sideways at 390 px wide
-- [ ] **Step 8: Commit** the dataset, builder, tests and site together as `Rebuild entity profiles from the names on each event`.
+- [ ] **Step 9: Commit** the dataset, builder, tests and site together as `Rebuild entity profiles from the names on each event`.
 
 ### Task 6: Correct the written claims
 
