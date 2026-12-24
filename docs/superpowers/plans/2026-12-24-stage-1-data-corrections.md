@@ -49,12 +49,12 @@
 **Interfaces:**
 - Produces: `WITHHELD_ENTITY_IDS: ReadonlySet<string>` in `data.ts`; Task 5 deletes it.
 
-- [ ] **Step 1: Add the set**, with exactly these ids: `ENT_000000`, `ENT_000003`, `ENT_000007`, `ENT_000011`, `ENT_000012`, `ENT_000015`, `ENT_000048`, `ENT_000054`, `ENT_000107`, `ENT_000255`, `ENT_000284`, `null`. Comment: these profiles mix events about different people.
-- [ ] **Step 2: Apply it.** `getEntityById` returns `undefined`, and `getAllEntities` and `getConnectionsForEntity` leave out, any withheld id. The overview, entity list and thread sidebar then follow without changes.
-- [ ] **Step 3: Remove links to withheld profiles.** In the event page's "Named in this thread" list, show a name as plain text when `getEntityById(id)` is undefined.
-- [ ] **Step 4: Edit the narrative page.** Delete the John Sullivan section. The Maxwell section disappears through `getEntityById`. Remove sentences that cite "the unnamed accuser". Change "five people" to "people".
-- [ ] **Step 5: Verify.** Run the site checks, then `npm run start` and confirm `/entities/ENT_000011` and `/entities/null` return 404, `/entities/ENT_000001` returns 200, and `/narrative` does not contain "Sullivan".
-- [ ] **Step 6: Commit** as `Withhold entity profiles that mix different people`.
+- [x] **Step 1: Add the set**, with exactly these ids: `ENT_000000`, `ENT_000003`, `ENT_000007`, `ENT_000011`, `ENT_000012`, `ENT_000015`, `ENT_000048`, `ENT_000054`, `ENT_000107`, `ENT_000255`, `ENT_000284`, `null`. Comment: these profiles mix events about different people.
+- [x] **Step 2: Apply it.** `getEntityById` returns `undefined`, and `getAllEntities` and `getConnectionsForEntity` leave out, any withheld id. The overview, entity list and thread sidebar then follow without changes.
+- [x] **Step 3: Remove links to withheld profiles.** In the event page's "Named in this thread" list, show a name as plain text when `getEntityById(id)` is undefined.
+- [x] **Step 4: Edit the narrative page.** Delete the John Sullivan section. The Maxwell section disappears through `getEntityById`. Remove sentences that cite "the unnamed accuser". Change "five people" to "people".
+- [x] **Step 5: Verify.** Run the site checks, then `npm run start` and confirm `/entities/ENT_000011` and `/entities/null` return 404, `/entities/ENT_000001` returns 200, and `/narrative` does not contain "Sullivan".
+- [x] **Step 6: Commit** as `Withhold entity profiles that mix different people`.
 
 ### Task 2: Freeze the paper's inputs and check quotes
 
