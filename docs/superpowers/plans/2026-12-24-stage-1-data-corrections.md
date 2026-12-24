@@ -65,10 +65,10 @@
 **Interfaces:**
 - Produces: `match_quote(quote: str, source: str) -> Literal["exact", "close", "unmatched"]`
 
-- [ ] **Step 1: Copy** `epstracked-ui/src/data/dataset.json` to `data/frozen/paper_dataset.json` and confirm the sha256 in Global Constraints.
-- [ ] **Step 2: Point the paper at the copy.** Change the dataset path in the README commands and the script's usage text. Regenerate `results/corpus_stats.json` with the README's `osaudit run` command.
-- [ ] **Step 3: Verify the paper is unchanged.** `git diff results/corpus_stats.json` changes only the `provenance` block, and `osaudit` exits 0.
-- [ ] **Step 4: Write the failing tests**
+- [x] **Step 1: Copy** `epstracked-ui/src/data/dataset.json` to `data/frozen/paper_dataset.json` and confirm the sha256 in Global Constraints.
+- [x] **Step 2: Point the paper at the copy.** Change the dataset path in the README commands and the script's usage text. Regenerate `results/corpus_stats.json` with the README's `osaudit run` command.
+- [x] **Step 3: Verify the paper is unchanged.** `git diff results/corpus_stats.json` changes only the `provenance` block, and `osaudit` exits 0.
+- [x] **Step 4: Write the failing tests**
 
 ```python
 import csv, json
@@ -101,10 +101,10 @@ def test_counts_on_real_data():
     assert counts == {"exact": 2379, "close": 126, "unmatched": 93}
 ```
 
-- [ ] **Step 5: Run** `python -m pytest tests/test_quotes.py -v`. Expected: FAIL, no module `pipeline.quotes`.
-- [ ] **Step 6: Implement `match_quote`.** Normalize both sides: runs of `\W` become one space, then lowercase and strip. Rules in order: empty is `unmatched`; a substring is `exact`; split the raw quote on `...`, `…`, `|`, ` / ` and `;`, drop normalized pieces of 8 characters or fewer, and if any remain and all are substrings it is `exact`; if at least 80% of the quote's 4-word windows are substrings it is `close` (a quote under 4 words is one window); otherwise `unmatched`.
-- [ ] **Step 7: Run the tests.** Expected: 5 passed.
-- [ ] **Step 8: Commit** as `Freeze paper dataset and add quote checking`.
+- [x] **Step 5: Run** `python -m pytest tests/test_quotes.py -v`. Expected: FAIL, no module `pipeline.quotes`.
+- [x] **Step 6: Implement `match_quote`.** Normalize both sides: runs of `\W` become one space, then lowercase and strip. Rules in order: empty is `unmatched`; a substring is `exact`; split the raw quote on `...`, `…`, `|`, ` / ` and `;`, drop normalized pieces of 8 characters or fewer, and if any remain and all are substrings it is `exact`; if at least 80% of the quote's 4-word windows are substrings it is `close` (a quote under 4 words is one window); otherwise `unmatched`.
+- [x] **Step 7: Run the tests.** Expected: 5 passed.
+- [x] **Step 8: Commit** as `Freeze paper dataset and add quote checking`.
 
 ### Task 3: The reviewed name table
 
@@ -130,7 +130,7 @@ def test_counts_on_real_data():
 
 **Private file.** Rows whose surface names a victim or accuser who has not publicly identified themselves go in a CSV outside the repository, at the path in `EPSTRACKED_PRIVATE_NAMES`. It has the same columns plus `withheld_terms` (joined with `|`). Those rows are `unnamed`, with a `display` such as "unnamed accuser". `*.private.csv` is added to `.gitignore`. Tests that need the full table skip when the variable is unset; the author's run must not skip them.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 import json, os, re
@@ -182,13 +182,13 @@ def test_slugs_are_unique():
     assert len({slugify(n) for n in canon}) == len(canon)
 ```
 
-- [ ] **Step 2: Run** `python -m pytest tests/test_names.py -v`. Expected: FAIL, no module `pipeline.names`.
-- [ ] **Step 3: Implement `pipeline/names.py`** to the interfaces above.
-- [ ] **Step 4: Fill in the table.** Decide each row from its name and events, reading the thread when unsure. Merge spelling variants of one person ("Alexander Acosta" and "Alex Acosta") only when the threads agree, and say so in `note`. When still unsure, use `ambiguous`. For `unnamed` rows, `display` drops anything in parentheses, because some of those contain names. Ignore the old ids.
-- [ ] **Step 5: Document** the columns and rules in `data/curation/README.md`.
-- [ ] **Step 6: Run the tests.** Expected: all pass.
-- [ ] **Step 7: Author review.** List for the author every `person` row with 5 or more events, every merge of differing names, and every `accuser` row. Apply their corrections before continuing.
-- [ ] **Step 8: Commit** as `Add reviewed name table`.
+- [x] **Step 2: Run** `python -m pytest tests/test_names.py -v`. Expected: FAIL, no module `pipeline.names`.
+- [x] **Step 3: Implement `pipeline/names.py`** to the interfaces above.
+- [x] **Step 4: Fill in the table.** Decide each row from its name and events, reading the thread when unsure. Merge spelling variants of one person ("Alexander Acosta" and "Alex Acosta") only when the threads agree, and say so in `note`. When still unsure, use `ambiguous`. For `unnamed` rows, `display` drops anything in parentheses, because some of those contain names. Ignore the old ids.
+- [x] **Step 5: Document** the columns and rules in `data/curation/README.md`.
+- [x] **Step 6: Run the tests.** Expected: all pass.
+- [x] **Step 7: Author review.** List for the author every `person` row with 5 or more events, every merge of differing names, and every `accuser` row. Apply their corrections before continuing.
+- [x] **Step 8: Commit** as `Add reviewed name table`.
 
 ### Task 4: Build the corrected dataset
 
@@ -213,7 +213,7 @@ def test_slugs_are_unique():
 - The command stops with an error when `EPSTRACKED_PRIVATE_NAMES` is unset.
 - The record with an empty `eventId` is dropped. Lists are sorted by id, events in original order.
 
-- [ ] **Step 1: Write the failing tests**, using a module fixture `DATA` that calls `build` on the real inputs. The module skips when `EPSTRACKED_PRIVATE_NAMES` is unset
+- [x] **Step 1: Write the failing tests**, using a module fixture `DATA` that calls `build` on the real inputs. The module skips when `EPSTRACKED_PRIVATE_NAMES` is unset
 
 ```python
 def test_totals():
@@ -261,9 +261,9 @@ def test_build_is_repeatable_and_committed():
     assert json.load(open("epstracked-ui/src/data/dataset.json", encoding="utf-8")) == DATA
 ```
 
-- [ ] **Step 2: Run them.** Expected: FAIL, no module `pipeline.build_dataset`.
-- [ ] **Step 3: Implement `build` and the command.**
-- [ ] **Step 4: Run** `python -m pipeline.build_dataset`, then all tests. Expected: all pass. Leave the commit to Task 5, because the site does not compile against the new shape yet.
+- [x] **Step 2: Run them.** Expected: FAIL, no module `pipeline.build_dataset`.
+- [x] **Step 3: Implement `build` and the command.**
+- [x] **Step 4: Run** `python -m pipeline.build_dataset`, then all tests. Expected: all pass. Leave the commit to Task 5, because the site does not compile against the new shape yet.
 
 ### Task 5: Show the corrected data
 
@@ -274,29 +274,29 @@ def test_build_is_repeatable_and_committed():
 - Consumes: the Task 4 output
 - Produces: `entityIdsOf(event: EpsEvent): string[]` (distinct, actors first) and `resolveLegacyId(id: string): string | undefined`, both in `data.ts`
 
-- [ ] **Step 1: Update the types** to match Task 4, and delete `WITHHELD_ENTITY_IDS`.
-- [ ] **Step 2: Use `entityIdsOf`** wherever a page compares or collects the old id fields.
-- [ ] **Step 3: Narrative ids.** Change the `ENT_` ids in `narrative/page.tsx` to slugs. `tsc` cannot catch these, and the page silently drops a person it cannot find.
-- [ ] **Step 4: Old links.** On an entity page, an id found by `resolveLegacyId` calls `permanentRedirect` to the new page. Any other unknown id is a 404.
-- [ ] **Step 5: Names without a profile** show as plain text everywhere, including "Named in this thread".
-- [ ] **Step 6: Label quotes** wherever one is shown. `exact`: no label. `close`: "Wording differs slightly from the source." `unmatched`: no quotation styling, and "Model's paraphrase. These words were not found in the source text."
-- [ ] **Step 7: Label cut threads** on thread and event pages: "Only the first 4,000 characters of this thread were analyzed."
-- [ ] **Step 8: Verify.** Run the site checks. Then with `npm run start` and Playwright, confirm:
+- [x] **Step 1: Update the types** to match Task 4, and delete `WITHHELD_ENTITY_IDS`.
+- [x] **Step 2: Use `entityIdsOf`** wherever a page compares or collects the old id fields.
+- [x] **Step 3: Narrative ids.** Change the `ENT_` ids in `narrative/page.tsx` to slugs. `tsc` cannot catch these, and the page silently drops a person it cannot find.
+- [x] **Step 4: Old links.** On an entity page, an id found by `resolveLegacyId` calls `permanentRedirect` to the new page. Any other unknown id is a 404.
+- [x] **Step 5: Names without a profile** show as plain text everywhere, including "Named in this thread".
+- [x] **Step 6: Label quotes** wherever one is shown. `exact`: no label. `close`: "Wording differs slightly from the source." `unmatched`: no quotation styling, and "Model's paraphrase. These words were not found in the source text."
+- [x] **Step 7: Label cut threads** on thread and event pages: "Only the first 4,000 characters of this thread were analyzed."
+- [x] **Step 8: Verify.** Run the site checks. Then with `npm run start` and Playwright, confirm:
   - `/entities/ENT_000001` ends at `/entities/jeffrey-epstein`
   - `/entities/ENT_000011` returns 404
   - `/entities/john-sullivan` shows 1 event
   - `/narrative` shows a section for every person listed in the file
   - an event with two unidentified parties, one `unmatched` quote and one cut thread each show the right text
   - no page scrolls sideways at 390 px wide
-- [ ] **Step 9: Commit** the dataset, builder, tests and site together as `Rebuild entity profiles from the names on each event`.
+- [x] **Step 9: Commit** the dataset, builder, tests and site together as `Rebuild entity profiles from the names on each event`.
 
 ### Task 6: Correct the written claims
 
 **Files:**
 - Modify: `epstracked-ui/src/app/narrative/page.tsx`, `epstracked-ui/src/app/methodology/page.tsx`, `README.md`
 
-- [ ] **Step 1: Narrative.** Restore Ghislaine Maxwell with her corrected events. Compute every number from the data when the page renders, and keep the paragraphs free of typed-in counts. Check each remaining sentence against the corrected events, and delete any that no longer holds.
-- [ ] **Step 2: Methodology.** Add a dated "Corrections" section: some profiles had combined events about different people; profiles were rebuilt from the names on each event; quotes are now checked, with the three counts; 60 of the threads shown were analyzed only in part.
-- [ ] **Step 3: README.** Update the totals from `summary`, and document `python -m pipeline.build_dataset` and `python -m pytest`. State that the paper's numbers come from the frozen dataset.
-- [ ] **Step 4: Verify.** All Python tests and site checks pass, `osaudit` exits 0, and `grep -rn "unnamed accuser" epstracked-ui/src --include=*.tsx` finds nothing.
-- [ ] **Step 5: Commit** as `Correct narrative and document the data corrections`.
+- [x] **Step 1: Narrative.** Restore Ghislaine Maxwell with her corrected events. Compute every number from the data when the page renders, and keep the paragraphs free of typed-in counts. Check each remaining sentence against the corrected events, and delete any that no longer holds.
+- [x] **Step 2: Methodology.** Add a dated "Corrections" section: some profiles had combined events about different people; profiles were rebuilt from the names on each event; quotes are now checked, with the three counts; 60 of the threads shown were analyzed only in part.
+- [x] **Step 3: README.** Update the totals from `summary`, and document `python -m pipeline.build_dataset` and `python -m pytest`. State that the paper's numbers come from the frozen dataset.
+- [x] **Step 4: Verify.** All Python tests and site checks pass, `osaudit` exits 0, and `grep -rn "unnamed accuser" epstracked-ui/src --include=*.tsx` finds nothing.
+- [x] **Step 5: Commit** as `Correct narrative and document the data corrections`.
