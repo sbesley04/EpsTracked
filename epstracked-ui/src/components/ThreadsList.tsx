@@ -2,9 +2,9 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import LikelihoodBadge from "./LikelihoodBadge";
 import { threadHref } from "@/lib/format";
-import { Search, FileText, ChevronLeft, ChevronRight } from "lucide-react";
+import Pager from "./Pager";
+import SplitBar from "./SplitBar";
 
 interface Thread {
   threadId: string;
@@ -19,8 +19,6 @@ interface Thread {
 type ThreadSort = "maxLikelihood" | "flaggedCount" | "eventCount";
 
 const PAGE_SIZE = 50;
-
-const CONTROL = { background: "#1a1a2e", borderColor: "#2a2a3e", color: "#e4e4ef" };
 
 interface ThreadsListProps {
   threads: Thread[];
@@ -56,27 +54,22 @@ export default function ThreadsList({ threads }: ThreadsListProps) {
     window.scrollTo({ top: 0 });
   };
 
+  const maxEvents = Math.max(...threads.map((t) => t.eventCount));
+
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4">
-      <div
-        className="flex items-center gap-2 px-3 py-2 rounded-lg border flex-1 min-w-[180px]"
-        style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-      >
-        <Search size={16} style={{ color: "#9999b5" }} />
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         <input
-          type="text"
-          placeholder="Search threads..."
+          type="search"
+          aria-label="Search threads"
+          placeholder="Search subjects and names"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="bg-transparent text-sm outline-none flex-1 min-w-0"
-          style={{ color: "#e4e4ef" }}
+          className="control w-full md:w-auto md:flex-1"
         />
-      </div>
-
         <select
           aria-label="Sort threads"
           value={sort}
@@ -84,16 +77,16 @@ export default function ThreadsList({ threads }: ThreadsListProps) {
             setSort(e.target.value as ThreadSort);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-lg border text-sm outline-none cursor-pointer"
-          style={CONTROL}
+          className="control"
         >
           <option value="maxLikelihood">Highest likelihood</option>
           <option value="flaggedCount">Most flagged events</option>
           <option value="eventCount">Most events</option>
         </select>
-        <label className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm cursor-pointer" style={CONTROL}>
+        <label className="control flex items-center gap-2">
           <input
             type="checkbox"
+            className="accent-carbon"
             checked={flaggedOnly}
             onChange={(e) => {
               setFlaggedOnly(e.target.checked);
@@ -104,86 +97,45 @@ export default function ThreadsList({ threads }: ThreadsListProps) {
         </label>
       </div>
 
-      <p className="text-xs mb-3" style={{ color: "#9999b5" }}>
-        Showing {filtered.length === 0 ? 0 : pageStart + 1}–{pageStart + pageItems.length} of{" "}
+      <p className="text-soft mb-3" role="status">
+        Showing {filtered.length === 0 ? 0 : pageStart + 1} to {pageStart + pageItems.length} of{" "}
         {filtered.length.toLocaleString()} threads
       </p>
 
-      <div className="space-y-3">
-        {pageItems.map((thread) => (
-          <Link
-            key={thread.threadId}
-            href={threadHref(thread.threadId)}
-            className="block rounded-xl border p-5 transition-colors hover:bg-[#1e1e35]"
-            style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <FileText size={16} style={{ color: "#6366f1" }} />
-                  <h3 className="text-sm font-semibold truncate" style={{ color: "#e4e4ef" }}>
-                    {thread.subject || "No subject"}
-                  </h3>
-                </div>
-                <p className="text-xs font-mono mb-2 truncate" style={{ color: "#9999b5" }}>
-                  {thread.threadId}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {thread.entityNames.map((name, i) => (
-                    <span
-                      key={`${name}-${i}`}
-                      className="text-xs px-2 py-0.5 rounded"
-                      style={{ background: "rgba(139, 92, 246, 0.1)", color: "#c4b5fd" }}
-                    >
-                      {name}
-                    </span>
-                  ))}
-                  {thread.entityCount > 5 && (
-                    <span className="text-xs" style={{ color: "#9999b5" }}>
-                      +{thread.entityCount - 5} more
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                <LikelihoodBadge value={thread.maxLikelihood} />
-                <div className="flex gap-3 text-xs" style={{ color: "#9999b5" }}>
-                  <span>{thread.eventCount} events</span>
-                  {thread.flaggedCount > 0 && (
-                    <span style={{ color: "#fca5a5" }}>
-                      {thread.flaggedCount} flagged
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 gap-3">
-          <button
-            onClick={() => goToPage(page - 1)}
-            disabled={page <= 1}
-            className="flex items-center gap-1 px-3 py-2 rounded-lg border text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed"
-            style={CONTROL}
-          >
-            <ChevronLeft size={14} /> Prev
-          </button>
-          <span className="text-xs" style={{ color: "#9999b5" }}>
-            Page {page} of {totalPages}
-          </span>
-          <button
-            onClick={() => goToPage(page + 1)}
-            disabled={page >= totalPages}
-            className="flex items-center gap-1 px-3 py-2 rounded-lg border text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed"
-            style={CONTROL}
-          >
-            Next <ChevronRight size={14} />
-          </button>
-        </div>
+      {pageItems.length === 0 && (
+        <p className="bg-sheet px-4 py-10 text-center">
+          No threads match. Try a shorter search or clear “Flagged only”.
+        </p>
       )}
+      <ul>
+        {pageItems.map((thread) => (
+          <li key={thread.threadId} className="odd:bg-sheet/50">
+            <Link
+              href={threadHref(thread.threadId)}
+              className="grid md:grid-cols-[1fr_16rem] gap-x-10 gap-y-2 px-3 md:px-4 py-3.5 hover:bg-sheet"
+            >
+              <span className="min-w-0">
+                <span className="block font-doc text-lg leading-snug break-words">
+                  {thread.subject || "No subject"}
+                </span>
+                <span className="block text-[0.9375rem] text-soft mt-1 line-clamp-2">
+                  {thread.entityNames.join(", ")}
+                  {thread.entityCount > thread.entityNames.length &&
+                    ` and ${thread.entityCount - thread.entityNames.length} more`}
+                </span>
+              </span>
+              <span className="self-center">
+                <SplitBar total={thread.eventCount} flagged={thread.flaggedCount} max={maxEvents} />
+                <span className="block text-[0.9375rem] text-soft mt-1">
+                  {thread.eventCount} {thread.eventCount === 1 ? "event" : "events"}, {thread.flaggedCount} flagged
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <Pager page={page} totalPages={totalPages} onChange={goToPage} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { getAllEvents } from "@/lib/data";
+import PageHeader from "@/components/PageHeader";
 import ThreadsList from "@/components/ThreadsList";
 
 export default function ThreadsPage() {
@@ -40,16 +41,11 @@ export default function ThreadsPage() {
   }));
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: "#e4e4ef" }}>
-          Threads
-        </h1>
-        <p className="text-sm mt-1" style={{ color: "#9999b5" }}>
-          {threads.length.toLocaleString()} source document threads
-        </p>
-      </div>
+    <>
+      <PageHeader title="Threads">
+        The {threads.length} email threads the events were drawn from.
+      </PageHeader>
       <ThreadsList threads={threads} />
-    </div>
+    </>
   );
 }

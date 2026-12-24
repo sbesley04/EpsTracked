@@ -65,19 +65,9 @@ export interface Dataset {
   summary: Summary;
 }
 
-export const EVENT_TYPE_COLORS: Record<string, string> = {
-  communicative: "#3b82f6",
-  reported_allegation: "#ef4444",
-  concealment: "#f59e0b",
-  relational: "#8b5cf6",
-  realized: "#10b981",
-  financial: "#06b6d4",
-  "": "#6b7280",
-};
-
 export const EVENT_TYPE_LABELS: Record<string, string> = {
   communicative: "Communicative",
-  reported_allegation: "Reported Allegation",
+  reported_allegation: "Reported allegation",
   concealment: "Concealment",
   relational: "Relational",
   realized: "Realized",

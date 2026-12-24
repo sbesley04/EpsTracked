@@ -1,141 +1,77 @@
-import {
-  getSummary,
-  getAllEvents,
-  getAllEntities,
-  getFlaggedEvents,
-} from "@/lib/data";
-import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "@/lib/types";
-import { yearOf } from "@/lib/format";
-import StatCard from "@/components/StatCard";
-import DashboardCharts from "@/components/DashboardCharts";
-import RecentFlagged from "@/components/RecentFlagged";
-import TopEntities from "@/components/TopEntities";
-import {
-  FileText,
-  AlertTriangle,
-  Users,
-  Layers,
-  TrendingUp,
-} from "lucide-react";
+import Link from "next/link";
+import { getSummary, getAllEvents, getAllEntities } from "@/lib/data";
+import { entityHref, pct, yearOf } from "@/lib/format";
+import CorpusField, { type Mark } from "@/components/CorpusField";
+import SplitBar from "@/components/SplitBar";
 
-export default function DashboardPage() {
+export default function OverviewPage() {
   const summary = getSummary();
-  const events = getAllEvents();
-  const entities = getAllEntities();
-  const flagged = getFlaggedEvents();
 
-  // Prepare chart data
-  const eventTypeData = Object.entries(summary.eventTypes)
-    .filter(([k]) => k !== "")
-    .map(([type, count]) => ({
-      name: EVENT_TYPE_LABELS[type] || type,
-      value: count,
-      color: EVENT_TYPE_COLORS[type] || "#6b7280",
-    }));
-
-  // Likelihood distribution
-  const likelihoodBuckets = [
-    { range: "0-20%", min: 0, max: 0.2, count: 0 },
-    { range: "20-40%", min: 0.2, max: 0.4, count: 0 },
-    { range: "40-60%", min: 0.4, max: 0.6, count: 0 },
-    { range: "60-80%", min: 0.6, max: 0.8, count: 0 },
-    { range: "80-100%", min: 0.8, max: 1.01, count: 0 },
-  ];
-  events.forEach((e) => {
-    const bucket = likelihoodBuckets.find(
-      (b) => e.traffickingLikelihood >= b.min && e.traffickingLikelihood < b.max
-    );
-    if (bucket) bucket.count++;
-  });
-
-  // Timeline data (events by normalized year)
-  const timelineMap: Record<string, { total: number; flagged: number }> = {};
-  events.forEach((e) => {
+  const marks: Mark[] = getAllEvents().map((e) => {
     const year = yearOf(e.dateNormalized);
-    if (year) {
-      if (!timelineMap[year]) timelineMap[year] = { total: 0, flagged: 0 };
-      timelineMap[year].total++;
-      if (e.traffickingFlag) timelineMap[year].flagged++;
-    }
+    return {
+      id: e.eventId,
+      year: year ? Number(year) : null,
+      type: e.eventType,
+      likelihood: e.traffickingLikelihood,
+      flagged: e.traffickingFlag,
+      actor: e.actor,
+      recipient: e.recipient,
+    };
   });
-  const timelineData = Object.entries(timelineMap)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([year, data]) => ({ year, ...data }));
 
   // Entities are not stored in rank order; rank by event count.
-  const topEntities = [...entities]
+  const topEntities = [...getAllEntities()]
     .sort((a, b) => b.totalEvents - a.totalEvents)
-    .slice(0, 8);
-  const topFlagged = [...flagged]
-    .sort((a, b) => b.traffickingLikelihood - a.traffickingLikelihood)
-    .slice(0, 8);
+    .slice(0, 10);
+  const max = topEntities[0].totalEvents;
 
   return (
-    <div className="p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-6 md:mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: "#e4e4ef" }}>
-          Dashboard
-        </h1>
-        <p className="text-sm mt-1" style={{ color: "#9999b5" }}>
-          Overview of extracted events, entities, and trafficking indicators
-        </p>
-      </div>
+    <>
+      <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] max-w-5xl text-balance mb-8 md:mb-12">
+        {summary.totalEvents.toLocaleString()} events drawn from {summary.totalThreads} email
+        threads.{" "}
+        <span className="hl hl-draw px-1 -mx-1">
+          {summary.flaggedEvents.toLocaleString()} contain trafficking-related language.
+        </span>
+      </h1>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 mb-6 md:mb-8">
-        <StatCard
-          label="Total Events"
-          value={summary.totalEvents}
-          subtitle="Across all threads"
-          icon={<FileText size={20} />}
-          accentColor="#6366f1"
-        />
-        <StatCard
-          label="Flagged Events"
-          value={summary.flaggedEvents}
-          subtitle={`${((summary.flaggedEvents / summary.totalEvents) * 100).toFixed(0)}% of total`}
-          icon={<AlertTriangle size={20} />}
-          accentColor="#ef4444"
-        />
-        <StatCard
-          label="Entities"
-          value={summary.totalEntities}
-          subtitle="Unique actors & recipients"
-          icon={<Users size={20} />}
-          accentColor="#8b5cf6"
-        />
-        <StatCard
-          label="Threads"
-          value={summary.totalThreads}
-          subtitle="Source document threads"
-          icon={<Layers size={20} />}
-          accentColor="#06b6d4"
-        />
-        <StatCard
-          label="Avg Likelihood"
-          value={`${(summary.avgTraffickingLikelihood * 100).toFixed(0)}%`}
-          subtitle="Trafficking likelihood"
-          icon={<TrendingUp size={20} />}
-          accentColor="#f59e0b"
-        />
-      </div>
+      <CorpusField marks={marks} />
 
-      {/* Charts */}
-      <DashboardCharts
-        eventTypeData={eventTypeData}
-        likelihoodData={likelihoodBuckets.map((b) => ({
-          range: b.range,
-          count: b.count,
-        }))}
-        timelineData={timelineData}
-      />
-
-      {/* Bottom panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mt-4 md:mt-6">
-        <RecentFlagged events={topFlagged} />
-        <TopEntities entities={topEntities} />
+      <div className="grid lg:grid-cols-[1fr_2fr] gap-x-16 gap-y-6 mt-20">
+        <div className="max-w-md">
+          <h2 className="text-2xl font-bold tracking-tight">Who appears most often</h2>
+          <p className="mt-3 text-soft leading-relaxed">
+            Appearing here means being mentioned in the emails, sometimes by a journalist or in a
+            news story. The yellow part of each bar is the share of those mentions whose text was
+            flagged.
+          </p>
+          <p className="mt-4">
+            <Link href="/entities" className="link">
+              See all {summary.totalEntities} entities
+            </Link>
+          </p>
+        </div>
+        <ol>
+          {topEntities.map((entity) => (
+            <li key={entity.id}>
+              <Link
+                href={entityHref(entity.id)}
+                className="grid grid-cols-[1fr_auto] md:grid-cols-[13rem_1fr_9rem] items-center gap-x-5 gap-y-1.5 px-3 -mx-3 py-2.5 hover:bg-sheet"
+              >
+                <span className="font-semibold first-letter:uppercase">{entity.name}</span>
+                <span className="order-3 md:order-none col-span-2 md:col-span-1">
+                  <SplitBar total={entity.totalEvents} flagged={entity.flaggedEvents} max={max} />
+                </span>
+                <span className="text-soft text-right">
+                  {entity.totalEvents.toLocaleString()} events
+                  <span className="sr-only">, {pct(entity.flaggedEvents / entity.totalEvents)} flagged</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </div>
-    </div>
+    </>
   );
 }

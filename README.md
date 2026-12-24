@@ -30,11 +30,13 @@ The pipeline extracts discrete events, identifies named entities, classifies eve
 - **Corpus ingestion pipeline** — loads and preprocesses documents from HuggingFace datasets, handling OCR artifacts and document metadata
 
 ### Frontend (TypeScript / React)
-- **Dashboard** — high-level summary of corpus statistics, event type distribution, flagged event counts, and timeline view
-- **Events view** — browsable, filterable list of all extracted events with actor/recipient, description, type, and likelihood score
+- **Overview** — every event drawn as one mark, regrouped by year, type, or likelihood
+- **Events view** — browsable, filterable list of all extracted events with actor/recipient, description, type, and likelihood score; each opens in place to show its quoted source text
 - **Entities view** — all 515 unique entities with connection counts, event totals, and flagging rates
 - **Flagged view** — focused view of the 1,025 highest-likelihood events
-- **Threads view** — source document thread browser
+- **Threads view** — source document thread browser, with a page per thread showing its quoted evidence
+- **Methodology view** — the pipeline, how accurate the flag is, and how to read it
+- **Sharing and export** — filters are kept in the URL, and any filtered list downloads as CSV
 - **Narrative view** — synthesized narrative across the corpus
 
 ---

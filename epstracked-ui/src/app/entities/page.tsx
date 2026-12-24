@@ -1,27 +1,26 @@
 import { getAllEntities } from "@/lib/data";
 import EntitiesList from "@/components/EntitiesList";
+import PageHeader from "@/components/PageHeader";
 
 export default function EntitiesPage() {
-  const entities = getAllEntities();
-
   // Send only what the list shows; per-person averages stay off the page.
-  const listItems = entities.map(
-    ({ id, name, asActor, totalEvents, flaggedEvents, connectionCount, eventTypes }) => ({
-      id, name, asActor, totalEvents, flaggedEvents, connectionCount, eventTypes,
+  const entities = getAllEntities().map(
+    ({ id, name, totalEvents, flaggedEvents, connectionCount }) => ({
+      id,
+      name,
+      totalEvents,
+      flaggedEvents,
+      connectionCount,
     })
   );
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: "#e4e4ef" }}>
-          Entities
-        </h1>
-        <p className="text-sm mt-1" style={{ color: "#9999b5" }}>
-          {entities.length.toLocaleString()} unique actors and recipients extracted from the document corpus
-        </p>
-      </div>
-      <EntitiesList entities={listItems} />
-    </div>
+    <>
+      <PageHeader title="Entities">
+        {entities.length} people, groups and organizations named in the events. The yellow part of a
+        bar counts events whose text was flagged; it says nothing about the person.
+      </PageHeader>
+      <EntitiesList entities={entities} />
+    </>
   );
 }
