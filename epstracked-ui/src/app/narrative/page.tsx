@@ -14,7 +14,7 @@ interface NarrativeEntity {
 // The headline stats line under each heading is computed from the data.
 const NARRATIVES: NarrativeEntity[] = [
   {
-    id: "ENT_000001",
+    id: "jeffrey-epstein",
     heading: "Jeffrey Epstein",
     paragraphs: [
       "The most central figure in the corpus. Appears as actor in 1,166 events and recipient in 584; dated events span 1981–2019.",
@@ -24,7 +24,7 @@ const NARRATIVES: NarrativeEntity[] = [
     ],
   },
   {
-    id: "ENT_000015",
+    id: "ghislaine-maxwell",
     heading: "Ghislaine Maxwell",
     paragraphs: [
       "Two-thirds of the events involving her are flagged. About half of those flagged events are reported allegations by third parties.",
@@ -34,7 +34,7 @@ const NARRATIVES: NarrativeEntity[] = [
     ],
   },
   {
-    id: "ENT_000009",
+    id: "donald-trump",
     heading: "Donald Trump",
     paragraphs: [
       "Appears mostly in reported allegations (128 of 172 events), largely as the actor named in media coverage and civil filings referencing past social ties to Epstein.",
@@ -43,7 +43,7 @@ const NARRATIVES: NarrativeEntity[] = [
     ],
   },
   {
-    id: "ENT_000070",
+    id: "michael-wolff",
     heading: "Michael Wolff",
     paragraphs: [
       "Primarily appears as a journalist/author source figure, 90 of his 118 events are communicative, nearly all of them with Epstein (113 interactions).",

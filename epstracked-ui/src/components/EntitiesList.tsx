@@ -78,7 +78,7 @@ export default function EntitiesList({ entities }: EntitiesListProps) {
               href={entityHref(entity.id)}
               className="grid md:grid-cols-[20rem_1fr_19rem] items-center gap-x-8 gap-y-1.5 px-3 md:px-4 py-3 hover:bg-sheet"
             >
-              <span className="font-semibold break-words first-letter:uppercase">{entity.name}</span>
+              <span className="font-semibold break-words">{entity.name}</span>
               <SplitBar total={entity.totalEvents} flagged={entity.flaggedEvents} max={max} />
               <span className="text-[0.9375rem] text-soft">
                 {entity.totalEvents.toLocaleString()} {entity.totalEvents === 1 ? "event" : "events"},{" "}

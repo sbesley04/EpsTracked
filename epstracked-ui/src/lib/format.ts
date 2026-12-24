@@ -7,7 +7,7 @@ export function truncate(text: string, n: number): string {
   return text.length > n ? `${text.slice(0, n).trimEnd()}…` : text;
 }
 
-/** URL path for an entity; some entity IDs contain spaces, ";", "," or "|". */
+/** URL path for an entity. */
 export function entityHref(entityId: string): string {
   return `/entities/${encodeURIComponent(entityId)}`;
 }
@@ -37,12 +37,14 @@ export function threadHref(threadId: string): string {
   return `/threads/${encodeURIComponent(threadId)}`;
 }
 
-/** "Actor to recipient"; some events have no recipient. */
+/** "Actor to recipient", or only the actor when the recipient is not known. */
 export function parties(event: { actor: string; recipient: string }): string {
   const actor = event.actor || "Unknown";
-  return event.recipient ? `${actor} to ${event.recipient}` : actor;
+  return event.recipient && event.recipient !== "Unknown" ? `${actor} to ${event.recipient}` : actor;
 }
 
 export function pct(x: number): string {
   return `${Math.round(x * 100)}%`;
 }
+
+export const TRUNCATED_NOTE = "Only the first 4,000 characters of this thread were analyzed.";

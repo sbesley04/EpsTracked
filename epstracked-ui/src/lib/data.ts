@@ -5,36 +5,7 @@ import type { Dataset, EpsEvent, Entity, Connection, Summary } from "./types";
 const data = dataset as unknown as Dataset;
 const eventsById = new Map(data.events.map((e) => [e.eventId, e]));
 
-/**
- * Profiles that mix events about different people, because the extraction
- * step gave several people the same ID. They stay hidden until profiles are
- * rebuilt from the names on each event.
- */
-const WITHHELD_ENTITY_IDS: ReadonlySet<string> = new Set([
-  "ENT_000000",
-  "ENT_000003",
-  "ENT_000007",
-  "ENT_000011",
-  "ENT_000012",
-  "ENT_000015",
-  "ENT_000048",
-  "ENT_000054",
-  "ENT_000107",
-  "ENT_000255",
-  "ENT_000284",
-  "null",
-]);
-
-const connections = data.connections.filter(
-  (c) => !WITHHELD_ENTITY_IDS.has(c.source) && !WITHHELD_ENTITY_IDS.has(c.target)
-);
-const entities = data.entities
-  .filter((e) => !WITHHELD_ENTITY_IDS.has(e.id))
-  .map((e) => {
-    const visible = e.connections.filter((id) => !WITHHELD_ENTITY_IDS.has(id));
-    return { ...e, connections: visible, connectionCount: visible.length };
-  });
-const entitiesById = new Map(entities.map((e) => [e.id, e]));
+const entitiesById = new Map(data.entities.map((e) => [e.id, e]));
 
 export function getAllEvents(): EpsEvent[] {
   return data.events;
@@ -59,28 +30,38 @@ export function getEventsByThread(threadId: string): EpsEvent[] {
   return eventsByThread.get(threadId) ?? [];
 }
 
+/** The profiles involved in an event, without repeats, actors first. */
+export function entityIdsOf(event: EpsEvent): string[] {
+  return [...new Set([...event.actorIds, ...event.recipientIds])];
+}
+
 export function getEventsByEntity(entityId: string): EpsEvent[] {
   return data.events.filter(
-    (e) => e.actorEntityId === entityId || e.recipientEntityId === entityId
+    (e) => e.actorIds.includes(entityId) || e.recipientIds.includes(entityId)
   );
 }
 
 export function getAllEntities(): Entity[] {
-  return entities;
+  return data.entities;
 }
 
 export function getEntityById(entityId: string): Entity | undefined {
   return entitiesById.get(entityId);
 }
 
+/** The current id for a profile id used before profiles were rebuilt. */
+export function resolveLegacyId(id: string): string | undefined {
+  return Object.hasOwn(data.legacyIds, id) ? data.legacyIds[id] : undefined;
+}
+
 export function getConnectionsForEntity(entityId: string): Connection[] {
-  return connections.filter(
+  return data.connections.filter(
     (c) => c.source === entityId || c.target === entityId
   );
 }
 
 export function getSummary(): Summary {
-  return { ...data.summary, totalEntities: entities.length };
+  return data.summary;
 }
 
 export function getEntityName(entityId: string): string {

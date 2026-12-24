@@ -3,9 +3,11 @@ import {
   getEventsByEntity,
   getConnectionsForEntity,
   getEntityName,
+  entityIdsOf,
+  resolveLegacyId,
 } from "@/lib/data";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { decodeParam, entityHref } from "@/lib/format";
 import Link from "next/link";
 import ShowMore from "@/components/ShowMore";
@@ -21,7 +23,11 @@ interface Props {
 export default async function EntityDetailPage({ params, searchParams }: Props) {
   const entityId = decodeParam((await params).entityId);
   const entity = getEntityById(entityId);
-  if (!entity) return notFound();
+  if (!entity) {
+    const currentId = resolveLegacyId(entityId);
+    if (currentId) permanentRedirect(entityHref(currentId));
+    return notFound();
+  }
 
   const allEvents = getEventsByEntity(entityId);
   const connections = [...getConnectionsForEntity(entityId)].sort(
@@ -31,11 +37,9 @@ export default async function EntityDetailPage({ params, searchParams }: Props) 
   // ?with=<entityId> narrows the events to those shared with another entity.
   const withParam = (await searchParams).with;
   const withId = typeof withParam === "string" ? withParam : undefined;
-  const withEntity = withId ? getEntityById(withId) : undefined;
+  const withEntity = withId ? getEntityById(resolveLegacyId(withId) ?? withId) : undefined;
   const events = withEntity
-    ? allEvents.filter(
-        (e) => e.actorEntityId === withEntity.id || e.recipientEntityId === withEntity.id
-      )
+    ? allEvents.filter((e) => entityIdsOf(e).includes(withEntity.id))
     : allEvents;
   const pageHref = entityHref(entityId);
 

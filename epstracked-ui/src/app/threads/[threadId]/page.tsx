@@ -1,11 +1,11 @@
-import { getEventsByThread, getEntityById } from "@/lib/data";
+import { entityIdsOf, getEventsByThread, getEntityById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Likelihood from "@/components/Likelihood";
 import PageHeader from "@/components/PageHeader";
 import Quote from "@/components/Quote";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
-import { decodeParam, entityHref, eventHref, parties, pct } from "@/lib/format";
+import { decodeParam, entityHref, eventHref, parties, pct, TRUNCATED_NOTE } from "@/lib/format";
 
 interface Props {
   params: Promise<{ threadId: string }>;
@@ -23,8 +23,8 @@ export default async function ThreadDetailPage({ params }: Props) {
   // Entities involved in this thread, as actor or recipient, by frequency.
   const entityCounts = new Map<string, number>();
   events.forEach((e) => {
-    new Set([e.actorEntityId, e.recipientEntityId]).forEach((id) => {
-      if (id) entityCounts.set(id, (entityCounts.get(id) ?? 0) + 1);
+    entityIdsOf(e).forEach((id) => {
+      entityCounts.set(id, (entityCounts.get(id) ?? 0) + 1);
     });
   });
   const entities = [...entityCounts.entries()]
@@ -41,6 +41,7 @@ export default async function ThreadDetailPage({ params }: Props) {
           {events.length} {events.length === 1 ? "event" : "events"} extracted, {flagged} flagged. The
           model scored the thread as a whole at {pct(events[0].threadTraffickingLikelihood)}.
         </p>
+        {events[0].sourceTruncated && <p className="mt-2">{TRUNCATED_NOTE}</p>}
         <p className="text-base mt-2 break-all">Source file: {threadId}</p>
       </PageHeader>
 
@@ -51,6 +52,7 @@ export default async function ThreadDetailPage({ params }: Props) {
               {event.quotedEvidence && (
                 <Quote
                   text={event.quotedEvidence}
+                  match={event.quoteMatch}
                   flagged={event.traffickingFlag}
                   stroke="hl-scroll"
                   className="text-lg md:text-xl mb-5"
@@ -86,21 +88,23 @@ export default async function ThreadDetailPage({ params }: Props) {
           ))}
         </ol>
 
-        <aside>
-          <h2 className="text-xl font-bold tracking-tight mb-3">In this thread</h2>
-          <ul className="space-y-1.5">
-            {entities.map(({ id, count, name }) => (
-              <li key={id} className="flex justify-between gap-4">
-                <Link href={entityHref(id)} className="link">
-                  {name}
-                </Link>
-                <span className="text-soft whitespace-nowrap">
-                  {count} {count === 1 ? "event" : "events"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </aside>
+        {entities.length > 0 && (
+          <aside>
+            <h2 className="text-xl font-bold tracking-tight mb-3">In this thread</h2>
+            <ul className="space-y-1.5">
+              {entities.map(({ id, count, name }) => (
+                <li key={id} className="flex justify-between gap-4">
+                  <Link href={entityHref(id)} className="link">
+                    {name}
+                  </Link>
+                  <span className="text-soft whitespace-nowrap">
+                    {count} {count === 1 ? "event" : "events"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
       </div>
     </>
   );
