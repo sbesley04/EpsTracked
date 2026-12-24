@@ -11,7 +11,7 @@ interface QuoteProps {
 
 const NOTES: Record<QuoteMatch, string | null> = {
   exact: null,
-  close: "Wording differs slightly from the source.",
+  close: "Wording differs from the source; parts may be left out.",
   unmatched: "Model’s paraphrase. These words were not found in the source text.",
 };
 

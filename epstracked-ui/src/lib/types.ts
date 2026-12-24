@@ -37,6 +37,8 @@ export interface EpsEvent {
   quoteMatch: QuoteMatch;
   /** True when the model was given only the start of the thread. */
   sourceTruncated: boolean;
+  /** Why the parties or description differ from what the model wrote. */
+  correction?: string;
   namedInThread: NamedParty[];
 }
 

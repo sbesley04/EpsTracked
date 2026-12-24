@@ -12,12 +12,14 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from itertools import combinations
 
+from pipeline.corrections import apply_corrections, load_corrections
 from pipeline.names import PROFILE_KINDS, NameRow, load_names, load_withheld_terms, slugify
 from pipeline.quotes import match_quote
 
 FROZEN = "data/frozen/paper_dataset.json"
 THREADS = "scripts/data/filtered_relevant.csv"
 NAMES = "data/curation/names.csv"
+CORRECTIONS = "data/curation/event_corrections.csv"
 OUTPUT = "epstracked-ui/src/data/dataset.json"
 
 WITHHELD_TEXT = "[name withheld]"
@@ -110,17 +112,19 @@ def _build_profiles(events: list[dict], names: dict[str, NameRow]) -> tuple[list
     return entities, connections
 
 
-def _legacy_ids(old_events: list[dict], events: list[dict]) -> dict[str, str]:
-    """Map an old id to a new one when nearly all its links were to one party."""
+def _legacy_ids(original: dict, events: list[dict], names: dict[str, NameRow]) -> dict[str, str]:
+    """Map an old id to a new one when nearly all its links were to the party it was named after."""
+    named_after = {e["id"]: names.get(e["name"].strip()) for e in original["entities"]}
     links: dict[str, Counter] = defaultdict(Counter)
-    for old, new in zip(old_events, events):
+    for old, new in zip((e for e in original["events"] if e["eventId"]), events):
         for role in ROLES:
             if old[f"{role}EntityId"]:
                 links[old[f"{role}EntityId"]][tuple(new[f"{role}Ids"])] += 1
     legacy = {}
     for old_id, targets in sorted(links.items()):
         ids, count = targets.most_common(1)[0]
-        if len(ids) == 1 and count >= LEGACY_SHARE * targets.total():
+        row = named_after.get(old_id)
+        if len(ids) == 1 and count >= LEGACY_SHARE * targets.total() and row and ids[0] in _ids(row):
             legacy[old_id] = ids[0]
     return legacy
 
@@ -130,6 +134,10 @@ def build(original: dict, sources: dict[str, str], names: dict[str, NameRow], wi
     old_events = [e for e in original["events"] if e["eventId"]]
     events = [_build_event(e, sources[e["threadId"]], names, withhold) for e in old_events]
     entities, connections = _build_profiles(events, names)
+    with_profile = {e["id"] for e in entities}
+    for listed in (n for e in events for n in e["namedInThread"]):
+        if listed["id"] not in with_profile:
+            listed["id"] = None
     return {
         "events": events,
         "entities": entities,
@@ -143,7 +151,7 @@ def build(original: dict, sources: dict[str, str], names: dict[str, NameRow], wi
             "quoteMatches": dict(sorted(Counter(e["quoteMatch"] for e in events).items())),
             "truncatedThreads": len({e["threadId"] for e in events if e["sourceTruncated"]}),
         },
-        "legacyIds": _legacy_ids(old_events, events),
+        "legacyIds": _legacy_ids(original, events, names),
     }
 
 
@@ -153,6 +161,8 @@ def load_inputs(private_path: str) -> tuple[dict, dict[str, str], dict[str, Name
     csv.field_size_limit(sys.maxsize)
     with open(THREADS, encoding="utf-8", newline="") as fh:
         sources = {row["thread_id"]: row["full_thread_text"] for row in csv.DictReader(fh)}
+    kept = [e for e in original["events"] if e["eventId"]]
+    original["events"] = apply_corrections(kept, load_corrections(CORRECTIONS))
     return original, sources, load_names(NAMES, private_path), load_withheld_terms(private_path)
 
 

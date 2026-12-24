@@ -29,10 +29,27 @@ nobody is matched to a profile by guessing from part of a name.
   only if they have spoken publicly under it. When that is unclear, it is
   withheld.
 
+## Corrections to single events
+
+`event_corrections.csv` fixes events that the model credited to the wrong person
+or described wrongly. Each was read against its thread. The corrections are
+applied before the names are looked up.
+
+| Column | Meaning |
+|---|---|
+| `id` | The event, or the thread when the field is `entitiesFound` |
+| `field` | `actor`, `recipient`, `eventDescription`, `flagReasoning`, `traffickingIndicators` or `entitiesFound` |
+| `old` | The party as it stands, the text to replace, or the name found in the thread |
+| `new` | What takes its place. A new party needs a row in `names.csv`. Blank removes it |
+| `reason` | What the thread shows. For event fields, the event's page shows it |
+
+Quotations and flags are never changed. A correction that does not match its
+event stops the build. Not every event has been checked this way.
+
 ## Withheld names
 
 Rows for withheld names are not in this repository. Neither are the `ambiguous`
-rows, so a missing row does not mean the name belongs to a victim. Both are in a
+rows for names in the frozen data, so a missing row does not mean the name belongs to a victim. Both are in a
 private CSV
 with the same columns plus `withheld_terms`, the names to remove from event
 text, joined with `|`. Set `EPSTRACKED_PRIVATE_NAMES` to its path. Files ending

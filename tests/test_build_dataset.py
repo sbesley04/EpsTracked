@@ -63,6 +63,22 @@ def test_withheld_names_do_not_appear():
     assert count_leaks(json.dumps(ORIGINAL, ensure_ascii=False)) > 0
 
 
+@pytest.mark.parametrize("number, wrong", [
+    ("029858", "jeffrey-epstein"), ("029858", "jimmy-cayne"), ("026449", "bill-clinton"), ("031492", "david-boies"),
+    ("032517", "les-wexner"), ("028576", "lilly-ann-sanchez"), ("033045", "larry-summers"), ("030893", "steve-hanson"),
+    ("031339", "barack-obama"),
+])
+def test_people_the_thread_does_not_name_are_not_credited(number, wrong):
+    own = [e for e in DATA["events"] if f"_{number}_" in e["eventId"]]
+    assert own and all(wrong not in e["actorIds"] + e["recipientIds"] for e in own)
+
+
+def test_old_ids_redirect_to_the_party_they_were_named_after():
+    old_names = {e["id"]: e["name"].strip() for e in ORIGINAL["entities"]}
+    for old_id, slug in DATA["legacyIds"].items():
+        assert slug in [slugify(n) for n in NAMES[old_names[old_id]].canonical], old_id
+
+
 def test_accusers_have_no_profile():
     shown = {slugify(r.display) for r in NAMES.values() if r.kind == "accuser"}
     assert not shown & {e["id"] for e in DATA["entities"]}

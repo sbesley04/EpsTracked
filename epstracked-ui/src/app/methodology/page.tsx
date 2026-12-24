@@ -55,6 +55,7 @@ const stages = (total: number, offRule: number): { title: string; body: string }
 
 export default function MethodologyPage() {
   const summary = getSummary();
+  const corrected = getAllEvents().filter((e) => e.correction).length;
   const evalData = evaluation as unknown as Evaluation;
   const agreement = evalData.round7.agreement;
   const offRule = getAllEvents().filter(
@@ -173,13 +174,18 @@ export default function MethodologyPage() {
               longer have a profile.
             </li>
             <li>
+              {corrected} events credited or described the wrong person and were corrected after
+              reading their threads. Their pages say what changed. Not every event has been read
+              against its thread, so more errors may remain.
+            </li>
+            <li>
               People described as victims or accusers no longer have a profile. Their names are shown
               only if they have spoken publicly under them.
             </li>
             <li>
               Every quotation was compared with its source thread.{" "}
-              {summary.quoteMatches.exact.toLocaleString()} match, {summary.quoteMatches.close} differ
-              slightly, and {summary.quoteMatches.unmatched} were not found. The last two groups are
+              {summary.quoteMatches.exact.toLocaleString()} match, {summary.quoteMatches.close} differ in
+              wording or leave parts out, and {summary.quoteMatches.unmatched} were not found. The last two groups are
               labeled wherever they appear.
             </li>
             <li>

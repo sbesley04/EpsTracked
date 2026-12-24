@@ -66,7 +66,7 @@ const NARRATIVES: NarrativeEntity[] = [
     heading: "Donald Trump",
     paragraphs: (f) => [
       `${f.ofType("reported_allegation")} of his ${f.total} events are reported allegations, mostly from news stories and court filings that the emails quote or forward.`,
-      `So are ${f.flaggedOfType("reported_allegation")} of his ${f.flagged} flagged events. The flagged text is almost all other people’s accounts, not messages he wrote or received.`,
+      `So are ${f.flaggedOfType("reported_allegation")} of his ${f.flagged} flagged events. The flagged text is mostly other people’s accounts, plus his own published remarks about Epstein.`,
       `The same stories and filings were forwarded many times, so one allegation can account for many events.`,
       `He shares ${f.sharedWith("jeffrey-epstein")} events with Jeffrey Epstein.`,
     ],

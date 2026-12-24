@@ -40,6 +40,18 @@ export default async function EventDetailPage({ params }: Props) {
 
       <div className="grid lg:grid-cols-[1fr_20rem] gap-x-16 gap-y-12">
         <div className="space-y-10 min-w-0">
+          {event.correction && (
+            <section className="max-w-3xl">
+              <h2 className="text-2xl font-bold tracking-tight mb-3">Corrected</h2>
+              <p className="leading-relaxed">
+                The model credited or described this event wrongly. {event.correction}{" "}
+                <Link href="/methodology#corrections" className="link">
+                  About corrections
+                </Link>
+              </p>
+            </section>
+          )}
+
           {event.quotedEvidence && (
             <section className="bg-sheet px-5 md:px-10 py-8 md:py-10">
               <h2 className="text-soft mb-3">

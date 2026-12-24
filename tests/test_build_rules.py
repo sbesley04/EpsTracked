@@ -30,7 +30,7 @@ def event(number, actor, recipient, **changes):
 
 
 def run(*events, withheld=(), source="hello there"):
-    return build({"events": list(events)}, {"T1": source}, NAMES, list(withheld))
+    return build({"events": list(events), "entities": []}, {"T1": source}, NAMES, list(withheld))
 
 
 def test_both_spellings_and_a_joint_name_reach_one_profile():
@@ -63,3 +63,21 @@ def test_names_in_the_thread_are_listed_once_and_withheld_ones_left_out():
 
 def test_the_record_with_no_id_is_dropped():
     assert run(event(1, "Ann Lee", "Bo Day"), event(2, "Ann Lee", "Bo Day", eventId=""))["summary"]["totalEvents"] == 1
+
+
+def test_an_old_id_redirects_only_to_the_party_it_was_named_after():
+    events = [event(1, "Ann Lee", "Cy")]
+    for old_name, expected in (("A. Lee", {"ENT_1": "ann-lee"}), ("Bo Day", {}), ("Someone Else", {})):
+        original = {"events": events, "entities": [{"id": "ENT_1", "name": old_name}]}
+        assert build(original, {"T1": ""}, NAMES, [])["legacyIds"] == expected
+
+
+def test_a_corrected_event_carries_the_reason():
+    data = run(event(1, "Ann Lee", "Bo Day", correction="Signed by Ann."), event(2, "Ann Lee", "Bo Day"))
+    assert data["events"][0]["correction"] == "Signed by Ann."
+    assert "correction" not in data["events"][1]
+
+
+def test_a_name_in_the_thread_links_only_to_a_profile_that_exists():
+    data = run(event(1, "Ann Lee", "Cy", entitiesFound="Ann Lee (ENT_1); Bo Day (ENT_2)"))
+    assert data["events"][0]["namedInThread"] == [{"name": "Ann Lee", "id": "ann-lee"}, {"name": "Bo Day", "id": None}]

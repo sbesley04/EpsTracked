@@ -1,0 +1,177 @@
+id,field,old,new,reason
+IMAGES-010-HOUSE_OVERSIGHT_029858_txt_20226_EVT_001,actor,Jimmy Cayne,“Bear” (not identified),"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+IMAGES-010-HOUSE_OVERSIGHT_029858_txt_20226_EVT_001,eventDescription,Jimmy Cayne ('Bear'),“Bear”,"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+IMAGES-010-HOUSE_OVERSIGHT_029858_txt_20226_EVT_002,actor,Jimmy Cayne,“Bear” (not identified),"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+IMAGES-010-HOUSE_OVERSIGHT_029858_txt_20226_EVT_002,eventDescription,"Jimmy Cayne identified as 'Bear,' ",“Bear” identified as ,"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+IMAGES-010-HOUSE_OVERSIGHT_029858_txt_20226_EVT_002,flagReasoning,Jimmy Cayne ('Bear'),“Bear”,"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+TEXT-001-HOUSE_OVERSIGHT_029858_txt_7436_EVT_001,actor,Jeffrey Epstein,“Bear” (not identified),"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+TEXT-001-HOUSE_OVERSIGHT_029858_txt_7436_EVT_001,eventDescription,"Jeffrey Epstein, identified as a billionaire nicknamed 'Bear' and friend","A man called “Bear”, described as a billionaire and friend","The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+TEXT-001-HOUSE_OVERSIGHT_029858_txt_7436_EVT_002,actor,Jeffrey Epstein,“Bear” (not identified),"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+TEXT-001-HOUSE_OVERSIGHT_029858_txt_7436_EVT_002,eventDescription,Jeffrey Epstein ('Bear'),“Bear”,"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+TEXT-001-HOUSE_OVERSIGHT_029858_txt_7436_EVT_002,flagReasoning,identifying Epstein as,identifying “Bear” as,"The email only calls him “Bear”, a friend of Warren’s from New York. It does not say who he is."
+IMAGES-010-HOUSE_OVERSIGHT_029858.txt_20226,entitiesFound,Jimmy Cayne,,Not in the thread.
+IMAGES-010-HOUSE_OVERSIGHT_028576_txt_21972_EVT_001,recipient,Lily Sanchez,Reid Weingarten,"The email does not say that Epstein had contact with the woman it mentions, or who she is. The model’s reasoning below assumes both."
+IMAGES-010-HOUSE_OVERSIGHT_028576_txt_21972_EVT_001,eventDescription,Jeffrey Epstein allegedly had sexual contact with Lily Sanchez approximately 30 years prior to the email date (circa 1989). Reid Weingarten characterizes the incident as 'fleeting (and not that bad)' and occurring roughly 30 years ago.,"Jeffrey Epstein makes a crude remark about a woman. Reid Weingarten answers, “it was about 30 years ago, fleeting (and not that bad)”. The emails do not say what he means.","The email does not say that Epstein had contact with the woman it mentions, or who she is. The model’s reasoning below assumes both."
+IMAGES-010-HOUSE_OVERSIGHT_028576_txt_21972_EVT_001,flagReasoning,named individual Lily Sanchez,a named individual,"The email does not say that Epstein had contact with the woman it mentions, or who she is. The model’s reasoning below assumes both."
+IMAGES-010-HOUSE_OVERSIGHT_028576.txt_21972,entitiesFound,Lily Sanchez,,The thread does not show that this is the lawyer Lilly Ann Sanchez.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_003,recipient,John Connolly,Jonathan Farkas,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_003,eventDescription,Jeffrey Epstein instructs Connolly to focus,Jeffrey Epstein suggests that Farkas tell John Connolly to focus,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-011-HOUSE_OVERSIGHT_032052_txt_8046_EVT_003,recipient,John Connolly,Jonathan Farkas,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-008-HOUSE_OVERSIGHT_026438_txt_1292_EVT_001,actor,Jonathan Farkas,Jeffrey Epstein,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-008-HOUSE_OVERSIGHT_026438_txt_1292_EVT_001,recipient,Jeffrey Epstein,Jonathan Farkas,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-008-HOUSE_OVERSIGHT_026438_txt_1292_EVT_001,eventDescription,Farkas suggests to Epstein that he propose,Epstein suggests that Farkas propose,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-008-HOUSE_OVERSIGHT_026438_txt_1292_EVT_001,flagReasoning,Farkas explicitly suggests Epstein promote,Epstein explicitly suggests Farkas promote,Epstein wrote this to Jonathan Farkas. John Connolly is the author they are discussing.
+IMAGES-011-HOUSE_OVERSIGHT_032052_txt_8046_EVT_005,actor,Jeffrey Epstein,Jonathan Farkas,Jonathan Farkas wrote this to Epstein.
+IMAGES-011-HOUSE_OVERSIGHT_032052_txt_8046_EVT_005,recipient,John Connolly,Jeffrey Epstein,Jonathan Farkas wrote this to Epstein.
+IMAGES-011-HOUSE_OVERSIGHT_032052_txt_8046_EVT_005,eventDescription,Intermediary indicates Jeffrey Epstein is willing to meet with John Connolly and seeks confirmation from Connolly before arranging a meeting. Intermediary also reports discussing Trump-Russia connections with Connolly.,"Jonathan Farkas tells Epstein he asked John Connolly about Trump and the Russians, and offers to set up a meeting with Connolly.",Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_004,actor,Jeffrey Epstein,Jonathan Farkas,Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_004,recipient,Jonathan Farkas,Jeffrey Epstein,Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_004,eventDescription,"Jeffrey Epstein directs Jonathan Farkas to arrange a meeting with John Connolly, with a cautionary instruction to be careful.","Jonathan Farkas asks whether Epstein wants him to arrange a meeting with John Connolly, and tells him to be careful.",Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_006,actor,Jeffrey Epstein,Jonathan Farkas,Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_006,recipient,Jonathan Farkas,Jeffrey Epstein,Jonathan Farkas wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032052_txt_668_EVT_006,eventDescription,"Jeffrey Epstein asks Farkas to inquire with John Connolly about Trump and Russia connections, indicating Connolly suggested there may be truth to such claims.","Jonathan Farkas tells Epstein he asked John Connolly about Trump and the Russians, and offers to set up a meeting with Connolly.",Jonathan Farkas wrote this to Epstein.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_001,eventDescription,Matthew Mosk has emailed,a woman has emailed,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_001,eventDescription,she reported,the woman reported,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_002,recipient,Matthew Mosk,unnamed woman,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_002,eventDescription,Matthew Mosk in response to her,a woman in response to her,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_003,actor,Bill Clinton,“Bill” (surname not given),The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_003,recipient,Matthew Mosk,unnamed woman,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_003,eventDescription,"Epstein describes Matthew Mosk as 'his former girl' and characterizes Bill Clinton as financially stingy, describing Mosk as a former girlfriend living in financial hardship despite Clinton's wealth.","Epstein calls a woman “his former girl”, speaking of a friend of Nikolic’s named “bill”. He says she is short of money although “bill” is rich.",The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_003,flagReasoning,characterizes Mosk in,characterizes the woman in,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_003,flagReasoning,Clinton's,“bill”’s,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_004,recipient,Matthew Mosk,unnamed woman,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_004,eventDescription,Matthew Mosk,a woman,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_005,eventDescription,Matthew Mosk's,a woman's,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449_txt_11083_EVT_005,flagReasoning,Clinton's,“bill”’s,The email says only “MM” and “your friend bill”. It does not give either full name.
+TEXT-001-HOUSE_OVERSIGHT_026449_txt_4685_EVT_002,eventDescription,Bill Clinton's former girlfriend,the former girlfriend of a man named “bill”,The email says only “MM” and “your friend bill”. It does not give either full name.
+TEXT-001-HOUSE_OVERSIGHT_026449_txt_4685_EVT_003,eventDescription,Bill Clinton's former girlfriend,the former girlfriend of a man named “bill”,The email says only “MM” and “your friend bill”. It does not give either full name.
+TEXT-001-HOUSE_OVERSIGHT_026449_txt_4685_EVT_003,eventDescription,from Donald Trump to Clinton,from Donald Trump,The email says only “MM” and “your friend bill”. It does not give either full name.
+IMAGES-008-HOUSE_OVERSIGHT_026449.txt_11083,entitiesFound,Bill Clinton,,The thread says only “bill”.
+TEXT-001-HOUSE_OVERSIGHT_026449.txt_4685,entitiesFound,Bill Clinton,,The thread says only “bill”.
+IMAGES-008-HOUSE_OVERSIGHT_026449.txt_11083,entitiesFound,Matthew Mosk,,The thread says only “MM”.
+IMAGES-012-HOUSE_OVERSIGHT_032647_txt_20387_EVT_001,recipient,Larry Summers,Larry Visoski,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_032647_txt_20387_EVT_001,eventDescription,Larry Summers,Larry Visoski,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_033045_txt_10601_EVT_001,recipient,Larry Summers,Larry Visoski,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_033045_txt_10601_EVT_001,eventDescription,"Jeffrey Epstein arranges travel plans with Larry Summers, indicating an ongoing relationship and joint travel arrangement.",Jeffrey Epstein tells Larry Visoski that Trump will be in New York during his planned visit.,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+TEXT-002-HOUSE_OVERSIGHT_032652_txt_3335_EVT_002,recipient,Larry Summers,Larry Visoski,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+TEXT-002-HOUSE_OVERSIGHT_032652_txt_3335_EVT_002,eventDescription,"Jeffrey Epstein indicated that Larry Summers would accompany him during his planned New York stay the week of November 26th, 2017.","Jeffrey Epstein tells Larry Visoski who will be with him on his planned New York trip the week of November 26th, 2017.","“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_032654_txt_23107_EVT_002,eventDescription,Larry Summers and Trump are mentioned as being in town that week.,He addresses “larry” (Larry Visoski) and says Trump will be in town that week.,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_032654_txt_23107_EVT_002,traffickingIndicators,"Larry Summers, Trump",Trump,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+IMAGES-012-HOUSE_OVERSIGHT_032654_txt_23107_EVT_004,eventDescription,Larry Summers,Larry Visoski,"“larry” here is Epstein’s pilot, Larry Visoski, not Larry Summers."
+TEXT-002-HOUSE_OVERSIGHT_032654_txt_19_EVT_006,actor,Larry Visoski,Lesley Groff,Lesley Groff wrote this to Epstein.
+TEXT-002-HOUSE_OVERSIGHT_032654_txt_19_EVT_006,eventDescription,Larry Visoski arranged for a car to pick up Jeffrey Epstein upon landing at Teterboro on November 26th and transport him to 71st Street.,Lesley Groff asks Epstein whether he is OK with Larry Visoski getting him a car from Teterboro to 71st Street when he lands on November 26th.,Lesley Groff wrote this to Epstein.
+IMAGES-012-HOUSE_OVERSIGHT_032647.txt_20387,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+IMAGES-012-HOUSE_OVERSIGHT_033045.txt_10601,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+TEXT-002-HOUSE_OVERSIGHT_033045.txt_14242,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+TEXT-002-HOUSE_OVERSIGHT_032652.txt_3335,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+IMAGES-012-HOUSE_OVERSIGHT_032654.txt_23107,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+TEXT-001-HOUSE_OVERSIGHT_026460.txt_3395,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+IMAGES-008-HOUSE_OVERSIGHT_026460.txt_10095,entitiesFound,Larry Summers,Larry Visoski,The thread means Epstein’s pilot.
+TEXT-001-HOUSE_OVERSIGHT_026460.txt_3395,entitiesFound,Les Wexner,Lesley Groff,The thread says “lesley”.
+TEXT-002-HOUSE_OVERSIGHT_032517_txt_19796_EVT_002,actor,Jeffrey Epstein,Landon Thomas Jr.,Landon Thomas Jr. wrote this to Epstein. It says only “Saudis/Gates/Trump crowd”.
+TEXT-002-HOUSE_OVERSIGHT_032517_txt_19796_EVT_002,recipient,Les Wexner,Jeffrey Epstein,Landon Thomas Jr. wrote this to Epstein. It says only “Saudis/Gates/Trump crowd”.
+TEXT-002-HOUSE_OVERSIGHT_032517_txt_19796_EVT_002,eventDescription,"Email content references Epstein's established relationship with Saudi parties and with Melinda Gates and Donald Trump, suggesting an existing network of high-profile associations that Landon Thomas Jr. invokes when attempting to gain Epstein access to the 'Masa crowd.'",Landon Thomas Jr. says he mentions Epstein’s relationship with the “Saudis/Gates/Trump crowd” when trying to introduce him to the “Masa crowd.”,Landon Thomas Jr. wrote this to Epstein. It says only “Saudis/Gates/Trump crowd”.
+TEXT-002-HOUSE_OVERSIGHT_032517_txt_19796_EVT_002,flagReasoning,Melinda Gates,Gates,Landon Thomas Jr. wrote this to Epstein. It says only “Saudis/Gates/Trump crowd”.
+IMAGES-012-HOUSE_OVERSIGHT_032517_txt_3363_EVT_001,eventDescription,Melinda Gates,Gates,The email says only “Gates”.
+TEXT-002-HOUSE_OVERSIGHT_032517.txt_19796,entitiesFound,Les Wexner,,Not in the thread.
+IMAGES-012-HOUSE_OVERSIGHT_032517.txt_3363,entitiesFound,Melinda Gates,,The thread says only “Gates”.
+IMAGES-012-HOUSE_OVERSIGHT_032517.txt_3363,entitiesFound,Al-Waleed bin Talal,,The thread says only “Saudis”.
+TEXT-002-HOUSE_OVERSIGHT_032517.txt_19796,entitiesFound,Melinda Gates,,The thread says only “Gates”.
+TEXT-002-HOUSE_OVERSIGHT_032517.txt_19796,entitiesFound,Al-Waleed bin Talal,,The thread says only “Saudis”.
+IMAGES-007-HOUSE_OVERSIGHT_023279.txt_22959,entitiesFound,Melinda Gates,,Not in the thread.
+IMAGES-007-HOUSE_OVERSIGHT_023281.txt_20743,entitiesFound,Melinda Gates,,Not in the thread.
+IMAGES-011-HOUSE_OVERSIGHT_030893_txt_16162_EVT_001,eventDescription,Steve Hanson,“steve”,The email says only “steve”. It does not give his surname.
+IMAGES-011-HOUSE_OVERSIGHT_030893_txt_16162_EVT_003,recipient,Steve Hanson,Steve; Lawrence Krauss,The email says only “steve”. It does not give his surname.
+IMAGES-011-HOUSE_OVERSIGHT_030893_txt_16162_EVT_003,eventDescription,Steve Hanson,“Steve”,The email says only “steve”. It does not give his surname.
+IMAGES-011-HOUSE_OVERSIGHT_030893.txt_16162,entitiesFound,Steve Hanson,,The thread says only “steve”.
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_001,actor,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_001,eventDescription,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_001,eventDescription,Boies,Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_001,flagReasoning,Boies,Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_002,actor,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_002,eventDescription,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_003,actor,unnamed lawyer (Cheney Mason),David Schoen,Another copy of this email shows the sender is David Schoen. Cheney Mason is a lawyer he mentions.
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_004,actor,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_004,eventDescription,David Boies,David Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492_txt_20186_EVT_004,flagReasoning,Boies,Schoen,"The email is signed “David”. Another copy of it shows the sender is David Schoen, not David Boies."
+IMAGES-011-HOUSE_OVERSIGHT_031492.txt_20186,entitiesFound,David Boies,David Schoen,Another copy shows the sender.
+TEXT-001-HOUSE_OVERSIGHT_030890_txt_8639_EVT_005,actor,Jeffrey Epstein,Boris Nikolic,Boris Nikolic wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_030890_txt_8639_EVT_005,recipient,Boris Nikolic,Jeffrey Epstein,Boris Nikolic wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_030890_txt_8639_EVT_005,eventDescription,Jeffrey Epstein inquired about sourcing the media leak,Boris Nikolic asked Epstein about the source of the media leak,Boris Nikolic wrote this to Epstein.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_001,actor,Jeffrey Epstein,Philip Barden,Philip Barden wrote this. The copy does not show to whom.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_001,recipient,Ghislaine Maxwell,,Philip Barden wrote this. The copy does not show to whom.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_001,eventDescription,"Philip Barden advises Jeffrey Epstein against issuing a public denial regarding allegations against Ghislaine Maxwell, warning that silence constitutes 'reputational suicide' and that absent a credible denial, people will believe 'JE paid her off' and that 'G was complicate.' Barden argues that issuing a denial is necessary for litigation, investigatory, and reputational reasons, but acknowledges Epstein does not want to proceed with this strategy.",Philip Barden argues for publicly denying the allegations against Ghislaine Maxwell. He calls saying nothing “reputational suicide” and says that without a credible denial people “will know JE paid her off and believe G was complicate”. He can see why Epstein does not want this.,Philip Barden wrote this. The copy does not show to whom.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_003,recipient,Jeffrey Epstein,,The copy does not show to whom Ross Gow wrote this. It was later forwarded to Epstein.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_003,eventDescription,Ross communicates to Epstein that,Ross says that,The copy does not show to whom Ross Gow wrote this. It was later forwarded to Epstein.
+IMAGES-010-HOUSE_OVERSIGHT_030295_txt_6383_EVT_003,eventDescription,Ross recommends Epstein rest and discuss strategy on Monday.,He suggests they speak on Monday.,The copy does not show to whom Ross Gow wrote this. It was later forwarded to Epstein.
+IMAGES-010-HOUSE_OVERSIGHT_030296_txt_4757_EVT_001,recipient,Alan Dershowitz,Ghislaine Maxwell; Ross Gow,Philip Barden wrote this to Ghislaine Maxwell and Ross Gow. He mentions Dershowitz.
+IMAGES-010-HOUSE_OVERSIGHT_030296_txt_4757_EVT_001,eventDescription,unnamed recipient,Ghislaine Maxwell,Philip Barden wrote this to Ghislaine Maxwell and Ross Gow. He mentions Dershowitz.
+TEXT-001-HOUSE_OVERSIGHT_031339_txt_19724_EVT_001,recipient,Barack Obama,,The article says Obama’s team turned down an event hosted by a lawyer for Epstein. It does not link Obama to the allegation.
+IMAGES-011-HOUSE_OVERSIGHT_032206_txt_20767_EVT_003,eventDescription,Reference to Ken Starr's involvement as an expert in removal of Bill Clinton from Baylor under Title IX provisions.,"An email mentions “the worlds expert KEN STARR” and “clinton”, followed by “removed from Baylor under title 9”.",The email does not say that Clinton was removed from Baylor.
+IMAGES-012-HOUSE_OVERSIGHT_032672_txt_1074_EVT_001,actor,Jeffrey Epstein,unnamed party,The visitor wrote this to Epstein.
+IMAGES-012-HOUSE_OVERSIGHT_032672_txt_1074_EVT_001,recipient,Donald Trump,Jeffrey Epstein,The visitor wrote this to Epstein.
+IMAGES-012-HOUSE_OVERSIGHT_032672_txt_1074_EVT_003,actor,Jeffrey Epstein,unnamed party,The visitor wrote this to Epstein.
+IMAGES-012-HOUSE_OVERSIGHT_032672_txt_1074_EVT_003,recipient,unnamed party,Jeffrey Epstein,The visitor wrote this to Epstein.
+IMAGES-012-HOUSE_OVERSIGHT_032672_txt_1074_EVT_003,eventDescription,"Jeffrey Epstein provided access instructions to his residence, including a gate code (2512) and door code, and arranged a scheduled visit time.","An unnamed visitor asks Jeffrey Epstein for his address, the door code, and a day and time to visit.",The visitor wrote this to Epstein.
+IMAGES-008-HOUSE_OVERSIGHT_025603_txt_14841_EVT_002,actor,Joi Ito,Jeffrey Epstein,Epstein wrote this to Joi Ito.
+IMAGES-008-HOUSE_OVERSIGHT_025603_txt_14841_EVT_002,recipient,Jeffrey Epstein,Joi Ito,Epstein wrote this to Joi Ito.
+IMAGES-008-HOUSE_OVERSIGHT_025603_txt_14841_EVT_002,eventDescription,"Joi Ito requests clarification on the mechanism for Andrew Farkas to provide financial support, asking directly how Farkas should give the money.",Jeffrey Epstein asks how Andrew Farkas should give the money.,Epstein wrote this to Joi Ito.
+IMAGES-008-HOUSE_OVERSIGHT_025603_txt_14841_EVT_002,flagReasoning,Ito's question,Epstein's question,Epstein wrote this to Joi Ito.
+IMAGES-007-HOUSE_OVERSIGHT_023056_txt_21150_EVT_001,recipient,Ghislaine Maxwell,The Duke,"Epstein wrote this to “The Duke”, Prince Andrew."
+IMAGES-007-HOUSE_OVERSIGHT_023056_txt_21150_EVT_005,actor,Brett D. Jaffe,Annette Witheridge,"A Mail on Sunday reporter wrote this to Brett Jaffe, a lawyer for Ghislaine Maxwell. Another copy shows the reporter is Annette Witheridge."
+IMAGES-007-HOUSE_OVERSIGHT_023056_txt_21150_EVT_005,eventDescription,"Brett D. Jaffe, on behalf of Mail on Sunday, contacted Ghislaine Maxwell","Annette Witheridge, on behalf of Mail on Sunday, contacted Ghislaine Maxwell’s lawyer, Brett D. Jaffe,","A Mail on Sunday reporter wrote this to Brett Jaffe, a lawyer for Ghislaine Maxwell. Another copy shows the reporter is Annette Witheridge."
+IMAGES-011-HOUSE_OVERSIGHT_031597_txt_17635_EVT_003,actor,Jeffrey Epstein,Donald Trump,These are Trump’s published words about Epstein.
+IMAGES-011-HOUSE_OVERSIGHT_031084_txt_23856_EVT_002,eventDescription,(likely Bill Clinton based on context from Message 1),(surname not given),The email says only “bill”. It does not give his surname.
+IMAGES-011-HOUSE_OVERSIGHT_031084_txt_23856_EVT_002,flagReasoning,"(likely Clinton, a named individual from Message 1)",(surname not given),The email says only “bill”. It does not give his surname.
+IMAGES-011-HOUSE_OVERSIGHT_030887_txt_16143_EVT_003,eventDescription,Sultan bin Salman,“sultan”,The email says only “sultan”.
+IMAGES-011-HOUSE_OVERSIGHT_030887_txt_16143_EVT_003,flagReasoning,"Sultan bin Salman (named individual, presumably Sultan bin Salman Al Saud)",“sultan”,The email says only “sultan”.
+IMAGES-011-HOUSE_OVERSIGHT_030887.txt_16143,entitiesFound,Sultan bin Salman,,The thread says only “sultan”.
+TEXT-001-HOUSE_OVERSIGHT_022938_txt_13850_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022938_txt_13850_EVT_001,recipient,Unknown correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022938_txt_13850_EVT_001,eventDescription,"Jeffrey Epstein acknowledges correspondent's request to avoid press, media, private investigators, and film companies contacting them. Correspondence implies Epstein is aware of and tacitly accepting correspondent's need for privacy protection and relocation assistance to avoid media exposure linked to Epstein's associations.","A correspondent asks Epstein for help to avoid press, media, private investigators, and film companies.",The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022938_txt_13850_EVT_005,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022938_txt_13850_EVT_005,recipient,Unknown correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022936_txt_10417_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022936_txt_10417_EVT_001,recipient,Unknown correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022771_txt_5575_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022771_txt_5575_EVT_001,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022771_txt_5575_EVT_002,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022771_txt_5575_EVT_002,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+IMAGES-006-HOUSE_OVERSIGHT_021956_txt_1909_EVT_002,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+IMAGES-006-HOUSE_OVERSIGHT_021956_txt_1909_EVT_002,recipient,jeffrey E.,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022801_txt_24076_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022801_txt_24076_EVT_001,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+IMAGES-007-HOUSE_OVERSIGHT_022936_txt_14079_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+IMAGES-007-HOUSE_OVERSIGHT_022936_txt_14079_EVT_001,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+IMAGES-007-HOUSE_OVERSIGHT_022936_txt_14079_EVT_006,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+IMAGES-007-HOUSE_OVERSIGHT_022936_txt_14079_EVT_006,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022776_txt_2465_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_022776_txt_2465_EVT_001,recipient,unnamed correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_001,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_001,recipient,unknown correspondent,Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_001,eventDescription,"Jeffrey Epstein requests assistance in relocating and preventing press, media, private investigators, and film companies from contacting him or his family members, citing concern about public association with unspecified misconduct.","A correspondent asks Epstein for help to move, and says press, media, private investigators, and film companies must not contact them or their family.",The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_002,actor,Jeffrey Epstein,unnamed correspondent,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_002,recipient,unnamed individual (recipient of email message 1),Jeffrey Epstein,The correspondent wrote this to Epstein.
+TEXT-001-HOUSE_OVERSIGHT_021956_txt_15663_EVT_002,eventDescription,Epstein acknowledges an association,A correspondent describes an association,The correspondent wrote this to Epstein.
+IMAGES-006-HOUSE_OVERSIGHT_021956_txt_1909_EVT_001,recipient,jeffrey E.,unnamed correspondent,The correspondent says Epstein gave them this advice.
+IMAGES-004-HOUSE_OVERSIGHT_018038_txt_8445_EVT_001,eventDescription,Virginia Ruffolo,VR,The email says only “VR”. The model made up a surname.
+IMAGES-004-HOUSE_OVERSIGHT_018038_txt_8445_EVT_001,eventDescription,Ruffolo,VR,The email says only “VR”. The model made up a surname.
+IMAGES-004-HOUSE_OVERSIGHT_018038_txt_8445_EVT_002,eventDescription, (Virginia Ruffolo),,The email says only “VR”. The model made up a surname.
+IMAGES-004-HOUSE_OVERSIGHT_018038_txt_8445_EVT_002,flagReasoning,Virginia Ruffolo,VR,The email says only “VR”. The model made up a surname.
+IMAGES-004-HOUSE_OVERSIGHT_018038.txt_8445,entitiesFound,Virginia Ruffolo,,The thread says only “VR”.
+TEXT-001-HOUSE_OVERSIGHT_029211_txt_20626_EVT_004,recipient,"Lawrence Krauss, Larry Summers, Bill Burns, Gordon Brown, Thorbjon Jagland, Stephen Kosslyn, Leon Black, Woody Allen, Bill Clinton","Larry Summers, Bill Burns, Gordon Brown, Thorbjon Jagland, Stephen Kosslyn, Leon Black, Woody Allen, Bill Clinton",The thread does not name Lawrence Krauss.
+TEXT-001-HOUSE_OVERSIGHT_029211_txt_20626_EVT_004,eventDescription,"theoretical physicist Lawrence Krauss, ",,The thread does not name Lawrence Krauss.
+TEXT-001-HOUSE_OVERSIGHT_028856.txt_6285,entitiesFound,Lawrence Krauss,,Not in the thread.
+IMAGES-010-HOUSE_OVERSIGHT_028856.txt_19064,entitiesFound,Lawrence Krauss,,Not in the thread.
+TEXT-001-HOUSE_OVERSIGHT_029211.txt_20626,entitiesFound,Lawrence Krauss,,Not in the thread.
+IMAGES-010-HOUSE_OVERSIGHT_029211.txt_7827,entitiesFound,Lawrence Krauss,,Not in the thread.
+IMAGES-010-HOUSE_OVERSIGHT_028859.txt_9423,entitiesFound,Lawrence Krauss,,Not in the thread.
+TEXT-001-HOUSE_OVERSIGHT_029899.txt_8896,entitiesFound,Lawrence Krauss,Larry Summers,The thread says “Lawrence H. Summers”.
+IMAGES-007-HOUSE_OVERSIGHT_022776.txt_24745,entitiesFound,Thorbjon Jagland,,Not in the thread.
+IMAGES-004-HOUSE_OVERSIGHT_018158.txt_8696,entitiesFound,Thorbjon Jagland,,Not in the thread.
+IMAGES-011-HOUSE_OVERSIGHT_031084.txt_23856,entitiesFound,Thorbjon Jagland,,Not in the thread.
+TEXT-002-HOUSE_OVERSIGHT_032068.txt_3871,entitiesFound,Thorbjon Jagland,,Not in the thread.
+IMAGES-006-HOUSE_OVERSIGHT_021090.txt_18036,entitiesFound,James Patterson,James Cayne,The thread says “James Cayne”.
+TEXT-001-HOUSE_OVERSIGHT_031195.txt_11328,entitiesFound,Alan Garten,,The thread names a different lawyer.
+IMAGES-011-HOUSE_OVERSIGHT_030575.txt_24645,entitiesFound,Bill Clinton,,The thread says “Bill or Melinda Gates”.
+IMAGES-010-HOUSE_OVERSIGHT_030464.txt_24821,entitiesFound,Bill Clinton,,The thread says “Bill or Melinda Gates”.

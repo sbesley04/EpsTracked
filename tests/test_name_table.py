@@ -6,6 +6,7 @@ import re
 
 import pytest
 
+from pipeline.corrections import load_corrections
 from pipeline.names import load_names, slugify
 
 PRIVATE = os.environ.get("EPSTRACKED_PRIVATE_NAMES")
@@ -18,8 +19,11 @@ def words(s): return set(re.findall(r"[^\W\d_]{3,}", s.lower()))
 def test_every_name_in_the_data_has_exactly_one_row():
     with open("data/frozen/paper_dataset.json", encoding="utf-8") as fh:
         events = [e for e in json.load(fh)["events"] if e["eventId"]]
-    assert set(NAMES) == {e[k].strip() for e in events for k in ("actor", "recipient")}
-    assert len(NAMES) == 702
+    in_events = {e[k].strip() for e in events for k in ("actor", "recipient")}
+    in_corrections = {c.new for c in load_corrections("data/curation/event_corrections.csv")
+                      if c.field in ("actor", "recipient")}
+    assert set(NAMES) == in_events | in_corrections
+    assert len(in_events) == 702
 
 def test_only_identified_parties_have_a_canonical_name():
     for row in NAMES.values():

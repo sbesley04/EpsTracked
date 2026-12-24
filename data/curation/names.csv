@@ -166,6 +166,7 @@ Gerald Barton,Gerald Barton,Gerald Barton,person,
 Ghislaine Maxwell,Ghislaine Maxwell,Ghislaine Maxwell,person,
 Ghislaine Maxwell (facilitating role with young women),Ghislaine Maxwell,Ghislaine Maxwell,person,
 "Ghislaine Maxwell, Kevin Maxwell, Brian Basham, Gareth Thompson","Ghislaine Maxwell, Kevin Maxwell, Brian Basham, Gareth Thompson",Ghislaine Maxwell|Kevin Maxwell|Brian Basham|Gareth Thompson,person,
+Ghislaine Maxwell; Ross Gow,Ghislaine Maxwell and Ross Gow,Ghislaine Maxwell|Ross Gow,person,Used only in event_corrections.csv.
 Gino Yu,Gino Yu,Gino Yu,person,
 Gordon Brown,Gordon Brown,Gordon Brown,person,
 Grand jury,Grand jury,,unnamed,
@@ -270,6 +271,7 @@ Landmark,Landmark,Landmark,organization,
 Landon Thomas Jr.,Landon Thomas Jr.,Landon Thomas Jr.,person,
 Larry Page,Larry Page,Larry Page,person,
 Larry Summers,Larry Summers,Larry Summers,person,
+"Larry Summers, Bill Burns, Gordon Brown, Thorbjon Jagland, Stephen Kosslyn, Leon Black, Woody Allen, Bill Clinton","Larry Summers, Bill Burns, Gordon Brown, Thorbjørn Jagland, Stephen Kosslyn, Leon Black, Woody Allen, Bill Clinton",Larry Summers|Bill Burns|Gordon Brown|Thorbjørn Jagland|Stephen Kosslyn|Leon Black|Woody Allen|Bill Clinton,person,Used only in event_corrections.csv.
 "Larry Summers, Thorbjon Jagland, Leon Black, Woody Allen, Boris Nikolic, Stephen Kosslyn, and others","Larry Summers, Thorbjørn Jagland, Leon Black, Woody Allen, Boris Nikolic, Stephen Kosslyn",Larry Summers|Thorbjørn Jagland|Leon Black|Woody Allen|Boris Nikolic|Stephen Kosslyn,person,Also refers to people not named.
 Larry Visoski,Larry Visoski,Larry Visoski,person,
 law enforcement (Joe Recarey and Reiter),"Joe Recarey, Michael Reiter",Joe Recarey|Michael Reiter,person,
@@ -673,3 +675,5 @@ young women (unnamed),young women,,unnamed,
 {iE,Unknown correspondent,,unknown,"Scanning error or fragment, not a name."
 {jin,Unknown correspondent,,unknown,"Scanning error or fragment, not a name."
 ~~ ff,Unknown correspondent,,unknown,"Scanning error or fragment, not a name."
+“Bear” (not identified),“Bear” (not identified),,ambiguous,Used only in event_corrections.csv.
+“Bill” (surname not given),“Bill” (surname not given),,ambiguous,Used only in event_corrections.csv.
