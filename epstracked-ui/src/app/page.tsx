@@ -59,7 +59,7 @@ export default function OverviewPage() {
                 href={entityHref(entity.id)}
                 className="grid grid-cols-[1fr_auto] md:grid-cols-[13rem_1fr_9rem] items-center gap-x-5 gap-y-1.5 px-3 -mx-3 py-2.5 hover:bg-sheet"
               >
-                <span className="font-semibold first-letter:uppercase">{entity.name}</span>
+                <span className="font-semibold">{entity.name}</span>
                 <span className="order-3 md:order-none col-span-2 md:col-span-1">
                   <SplitBar total={entity.totalEvents} flagged={entity.flaggedEvents} max={max} />
                 </span>

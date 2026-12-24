@@ -1,0 +1,4 @@
+# Names withheld from the public table. See data/curation/README.md.
+*.private.csv
+__pycache__/
+.pytest_cache/

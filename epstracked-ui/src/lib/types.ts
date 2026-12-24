@@ -1,3 +1,12 @@
+/** How the quoted text compares with the source thread. */
+export type QuoteMatch = "exact" | "close" | "unmatched";
+
+/** Someone named in a thread. The id is null when they have no profile. */
+export interface NamedParty {
+  name: string;
+  id: string | null;
+}
+
 export interface EpsEvent {
   threadId: string;
   subject: string;
@@ -5,9 +14,9 @@ export interface EpsEvent {
   eventType: string;
   layer: number;
   actor: string;
-  actorEntityId: string;
+  actorIds: string[];
   recipient: string;
-  recipientEntityId: string;
+  recipientIds: string[];
   eventDescription: string;
   quotedEvidence: string;
   source: string;
@@ -25,17 +34,22 @@ export interface EpsEvent {
   flagReasoning: string;
   isDuplicate: boolean;
   duplicateOf: string;
-  entitiesFound: string;
+  quoteMatch: QuoteMatch;
+  /** True when the model was given only the start of the thread. */
+  sourceTruncated: boolean;
+  /** Why the parties or description differ from what the model wrote. */
+  correction?: string;
+  namedInThread: NamedParty[];
 }
 
 export interface Entity {
   id: string;
   name: string;
+  kind: "person" | "organization";
   asActor: number;
   asRecipient: number;
   totalEvents: number;
   flaggedEvents: number;
-  avgTraffickingLikelihood: number;
   connectionCount: number;
   connections: string[];
   eventTypes: Record<string, number>;
@@ -46,7 +60,6 @@ export interface Connection {
   target: string;
   count: number;
   flaggedCount: number;
-  avgLikelihood: number;
 }
 
 export interface Summary {
@@ -55,7 +68,8 @@ export interface Summary {
   totalEntities: number;
   totalThreads: number;
   eventTypes: Record<string, number>;
-  avgTraffickingLikelihood: number;
+  quoteMatches: Record<QuoteMatch, number>;
+  truncatedThreads: number;
 }
 
 export interface Dataset {
@@ -63,6 +77,8 @@ export interface Dataset {
   entities: Entity[];
   connections: Connection[];
   summary: Summary;
+  /** Ids from before profiles were rebuilt, mapped to their new page. */
+  legacyIds: Record<string, string>;
 }
 
 export const EVENT_TYPE_LABELS: Record<string, string> = {

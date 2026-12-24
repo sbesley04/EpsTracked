@@ -1,5 +1,5 @@
 import evaluation from "@/data/evaluation.json";
-import { getSummary } from "@/lib/data";
+import { getAllEvents, getSummary } from "@/lib/data";
 import { pct } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 
@@ -28,7 +28,9 @@ const ROUNDS: { key: "round3" | "round4" | "round6" | "round7"; label: string }[
   { key: "round7", label: "Round 7 (final)" },
 ];
 
-const STAGES: { title: string; body: string }[] = [
+const FLAG_THRESHOLD = 0.5;
+
+const stages = (total: number, offRule: number): { title: string; body: string }[] => [
   {
     title: "Relevance filtering",
     body: "A sample of threads from the House Oversight release was scored for trafficking relevance on a 1–5 scale; threads scoring 3 or higher were kept.",
@@ -43,18 +45,22 @@ const STAGES: { title: string; body: string }[] = [
   },
   {
     title: "Trafficking-likelihood scoring",
-    body: "Each thread gets a prior; each event gets a 0–1 likelihood anchored to that prior, a confidence score, the triggering indicators and a short rationale. Events scoring 0.5 or more are meant to be flagged; 21 of the 2,599 do not follow that rule.",
+    body: `Each thread gets a prior; each event gets a 0–1 likelihood anchored to that prior, a confidence score, the triggering indicators and a short rationale. Events scoring 0.5 or more are meant to be flagged; ${offRule} of the ${total.toLocaleString()} do not follow that rule.`,
   },
   {
     title: "Deduplication",
-    body: "Events describing the same real-world occurrence across threads are collapsed so widely reported allegations are not counted many times.",
+    body: "The model was asked to merge events that describe the same occurrence. Many repeats remain, because the same message or news story often appears in several threads. Counts of events are not counts of separate incidents.",
   },
 ];
 
 export default function MethodologyPage() {
   const summary = getSummary();
+  const corrected = getAllEvents().filter((e) => e.correction).length;
   const evalData = evaluation as unknown as Evaluation;
   const agreement = evalData.round7.agreement;
+  const offRule = getAllEvents().filter(
+    (e) => e.traffickingLikelihood >= FLAG_THRESHOLD !== e.traffickingFlag
+  ).length;
 
   return (
     <>
@@ -73,7 +79,7 @@ export default function MethodologyPage() {
             any named person was involved in trafficking, and many people in these documents are not
             accused of any crime. Scores come from prompting a language model: they are not
             calibrated probabilities and may vary between runs. Every event links to its source
-            thread and shows the text it was drawn from.
+            thread and shows the passage the model cited.
           </p>
           <p className="mt-4">
             On this site, text in <span className="font-doc">this serif typeface</span> is quoted
@@ -84,7 +90,7 @@ export default function MethodologyPage() {
         <section>
           <h2 className="text-2xl font-bold tracking-tight mb-4">From emails to events</h2>
           <ol className="list-decimal pl-6 space-y-4 marker:font-semibold">
-            {STAGES.map((stage) => (
+            {stages(summary.totalEvents, offRule).map((stage) => (
               <li key={stage.title} className="pl-2">
                 <h3 className="font-semibold">{stage.title}</h3>
                 <p className="text-soft">{stage.body}</p>
@@ -151,6 +157,40 @@ export default function MethodologyPage() {
             </li>
             <li>
               The evaluation samples are small and, except in Round 7, were labeled by one person.
+            </li>
+          </ul>
+        </section>
+
+        <section id="corrections">
+          <h2 className="text-2xl font-bold tracking-tight mb-3">Corrections</h2>
+          <p className="text-soft mb-4">
+            <time dateTime="2026-12-24">December 24, 2026</time>
+          </p>
+          <ul className="list-disc pl-6 space-y-3 marker:text-soft">
+            <li>
+              Some profiles combined events about different people, because the extraction step gave
+              them the same ID. All {summary.totalEntities} profiles were rebuilt from the names on
+              each event, using a reviewed table of names. Names that could mean several people no
+              longer have a profile.
+            </li>
+            <li>
+              {corrected} events credited or described the wrong person and were corrected after
+              reading their threads. Their pages say what changed. Not every event has been read
+              against its thread, so more errors may remain.
+            </li>
+            <li>
+              People described as victims or accusers no longer have a profile. Their names are shown
+              only if they have spoken publicly under them.
+            </li>
+            <li>
+              Every quotation was compared with its source thread.{" "}
+              {summary.quoteMatches.exact.toLocaleString()} match, {summary.quoteMatches.close} differ in
+              wording or leave parts out, and {summary.quoteMatches.unmatched} were not found. The last two groups are
+              labeled wherever they appear.
+            </li>
+            <li>
+              The model read only the first 4,000 characters of {summary.truncatedThreads} of the{" "}
+              {summary.totalThreads} threads. Their pages now say so.
             </li>
           </ul>
         </section>

@@ -90,6 +90,8 @@ const CSV_COLUMNS: (keyof EpsEvent)[] = [
   "recipient",
   "eventDescription",
   "quotedEvidence",
+  "quoteMatch",
+  "sourceTruncated",
   "dateNormalized",
   "dateConfidence",
   "locationNormalized",
@@ -166,7 +168,12 @@ function EventRow({ event }: { event: EpsEvent }) {
         <div>
           <div className="px-3 md:px-4 lg:pl-[6.5rem] pb-6 pt-2 max-w-4xl space-y-4">
             {event.quotedEvidence && (
-              <Quote text={event.quotedEvidence} flagged={event.traffickingFlag} className="text-lg" />
+              <Quote
+                text={event.quotedEvidence}
+                match={event.quoteMatch}
+                flagged={event.traffickingFlag}
+                className="text-lg"
+              />
             )}
             {event.flagReasoning && (
               <p className="text-[0.9375rem] leading-relaxed">
