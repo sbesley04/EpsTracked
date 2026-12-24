@@ -1,54 +1,82 @@
 import Link from "next/link";
-import { getEntityById, getEntityTimeline } from "@/lib/data";
+import {
+  getConnectionsForEntity,
+  getEntityById,
+  getEntityName,
+  getEntityTimeline,
+  getEventsByEntity,
+  getSummary,
+} from "@/lib/data";
 import { entityHref, pct } from "@/lib/format";
 import PageHeader from "@/components/PageHeader";
 import YearColumns from "@/components/YearColumns";
 
+/** Everything the paragraphs count, so that no figure is typed in by hand. */
+function factsAbout(id: string) {
+  const events = getEventsByEntity(id);
+  const flagged = events.filter((e) => e.traffickingFlag);
+  const partners = getConnectionsForEntity(id)
+    .map((c) => ({ id: c.source === id ? c.target : c.source, count: c.count }))
+    .sort((a, b) => b.count - a.count);
+  return {
+    total: events.length,
+    flagged: flagged.length,
+    ofType: (type: string) => events.filter((e) => e.eventType === type).length,
+    flaggedOfType: (type: string) => flagged.filter((e) => e.eventType === type).length,
+    sharedWith: (other: string) => partners.find((p) => p.id === other)?.count ?? 0,
+    topPartners: partners.slice(0, 2).map((p) => ({ name: getEntityName(p.id), count: p.count })),
+    /** The years with the most dated events, in order of time. */
+    busiestYears: (n: number) =>
+      [...getEntityTimeline(id)]
+        .sort((a, b) => b.total - a.total)
+        .slice(0, n)
+        .sort((a, b) => a.year.localeCompare(b.year)),
+  };
+}
+type Facts = ReturnType<typeof factsAbout>;
+
 interface NarrativeEntity {
   id: string;
   heading: string;
-  paragraphs: string[];
+  paragraphs: (facts: Facts) => string[];
 }
 
-// Figures in these paragraphs were checked against src/data/dataset.json.
-// The headline stats line under each heading is computed from the data.
 const NARRATIVES: NarrativeEntity[] = [
   {
     id: "jeffrey-epstein",
     heading: "Jeffrey Epstein",
-    paragraphs: [
-      "The most central figure in the corpus. Appears as actor in 1,166 events and recipient in 584; dated events span 1981–2019.",
-      "Over 40% of all events involving Epstein were flagged for trafficking indicators, the highest absolute count of any entity. He shares 113 interactions with Michael Wolff.",
-      "Top recurring indicators include procurement of young women, massage/entertainment pretexts, and transportation logistics for unnamed individuals.",
-      "Most active years in the dated record: 2015–2017 (media exposure period), followed by 2011.",
+    paragraphs: (f) => [
+      `He is involved in ${f.total.toLocaleString()} of the ${getSummary().totalEvents.toLocaleString()} events, more than anyone else.`,
+      `${f.flaggedOfType("reported_allegation")} of his ${f.flagged} flagged events are reported allegations: the text says what someone else claims happened.`,
+      `The people he shares the most events with are ${f.topPartners.map((p) => `${p.name} (${p.count})`).join(" and ")}.`,
+      `His dated events are most frequent in ${f.busiestYears(3).map((y) => y.year).join(", ")}.`,
     ],
   },
   {
     id: "ghislaine-maxwell",
     heading: "Ghislaine Maxwell",
-    paragraphs: [
-      "Two-thirds of the events involving her are flagged. About half of those flagged events are reported allegations by third parties.",
-      "Appears predominantly in reported allegations (49 events) and communicative events (37).",
-      "Top indicators: “alleged procurer of young women,” “instruction to appear pre-pubescent,” “procurement.”",
-      "Dated events span 1990–2019, concentrated in 2011 and 2015 (the civil litigation period).",
+    paragraphs: (f) => [
+      `${f.ofType("reported_allegation")} of her ${f.total} events are reported allegations. News stories and an accuser’s lawsuit describe her as finding young women and girls for Epstein.`,
+      `Another ${f.ofType("communicative")} are messages. Many are with Epstein, her lawyers and her press agents about how to answer those stories.`,
+      `Her dated events are most frequent in ${f.busiestYears(2).map((y) => `${y.year} (${y.total})`).join(" and ")}, when newspapers were asking her for comment.`,
     ],
   },
   {
     id: "donald-trump",
     heading: "Donald Trump",
-    paragraphs: [
-      "Appears mostly in reported allegations (128 of 172 events), largely as the actor named in media coverage and civil filings referencing past social ties to Epstein.",
-      "64 events have confirmed dates, spanning 1993–2019 and peaking in 2016. Trafficking-flagged events are concentrated in the reported allegation category rather than direct communicative or realized events, suggesting most flagged language comes from third-party accounts rather than direct documented interaction.",
-      "Shares 39 interactions with Jeffrey Epstein.",
+    paragraphs: (f) => [
+      `${f.ofType("reported_allegation")} of his ${f.total} events are reported allegations, mostly from news stories and court filings that the emails quote or forward.`,
+      `So are ${f.flaggedOfType("reported_allegation")} of his ${f.flagged} flagged events. The flagged text is almost all other people’s accounts, not messages he wrote or received.`,
+      `The same stories and filings were forwarded many times, so one allegation can account for many events.`,
+      `He shares ${f.sharedWith("jeffrey-epstein")} events with Jeffrey Epstein.`,
     ],
   },
   {
     id: "michael-wolff",
     heading: "Michael Wolff",
-    paragraphs: [
-      "Primarily appears as a journalist/author source figure, 90 of his 118 events are communicative, nearly all of them with Epstein (113 interactions).",
-      "Active 2004–2019, with a concentration around 2015–2016 during the media scrutiny period. The flagged rate largely reflects the content he reported on (e.g., accounts of Epstein’s behavior) rather than direct involvement.",
-      "About a fifth of his events are flagged, consistent with a media intermediary role.",
+    paragraphs: (f) => [
+      `A journalist and author. ${f.sharedWith("jeffrey-epstein")} of his ${f.total} events also involve Epstein, and ${f.ofType("communicative")} are messages.`,
+      `${f.flagged} are flagged. In most of those, the two discuss how to respond to press coverage of the allegations, and in some Wolff suggests what Epstein should say.`,
     ],
   },
 ];
@@ -57,7 +85,7 @@ export default function NarrativePage() {
   return (
     <>
       <PageHeader title="Narrative">
-        What the extracted events say about people who appear often in the emails. Select a year
+        What the extracted events say about four people who appear often in the emails. Select a year
         to read its events.
       </PageHeader>
 
@@ -80,7 +108,7 @@ export default function NarrativePage() {
                   flagged text ({pct(entity.flaggedEvents / entity.totalEvents)})
                 </p>
                 <div className="space-y-4 leading-relaxed">
-                  {n.paragraphs.map((p, i) => (
+                  {n.paragraphs(factsAbout(n.id)).map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
                 </div>

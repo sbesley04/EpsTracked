@@ -13,10 +13,9 @@ EpsTracked processes thousands of documents from the U.S. House Oversight Commit
 The pipeline extracts discrete events, identifies named entities, classifies event types, and assigns probabilistic trafficking likelihood scores — all surfaced through an interactive React dashboard.
 
 **At a glance:**
-- 2,599 extracted events across 787 document threads
-- 515 unique entities identified
+- 2,598 extracted events across 786 document threads
+- 264 people and organizations with a profile
 - 1,025 flagged events (39% of total)
-- Average trafficking likelihood score: 38%
 
 ---
 
@@ -32,8 +31,8 @@ The pipeline extracts discrete events, identifies named entities, classifies eve
 ### Frontend (TypeScript / React)
 - **Overview** — every event drawn as one mark, regrouped by year, type, or likelihood
 - **Events view** — browsable, filterable list of all extracted events with actor/recipient, description, type, and likelihood score; each opens in place to show its quoted source text
-- **Entities view** — all 515 unique entities with connection counts, event totals, and flagging rates
-- **Flagged view** — focused view of the 1,025 highest-likelihood events
+- **Entities view** — all 264 people and organizations with connection counts, event totals, and flagging rates
+- **Flagged view** — the 1,025 events the model flagged
 - **Threads view** — source document thread browser, with a page per thread showing its quoted evidence
 - **Methodology view** — the pipeline, how accurate the flag is, and how to read it
 - **Sharing and export** — filters are kept in the URL, and any filtered list downloads as CSV
@@ -66,6 +65,9 @@ The project demonstrates an end-to-end pipeline from raw document ingestion thro
 ```
 EpsTracked/
 ├── scripts/          # Python pipeline: ingestion, extraction, scoring
+├── pipeline/         # Builds the site's dataset from the frozen one
+├── data/             # Frozen paper dataset, reviewed name table, hand labels
+├── tests/            # Tests for pipeline/
 ├── epstracked-ui/    # React/TypeScript frontend (current)
 ├── epstracked-ui-v1/ # Initial frontend iteration
 └── README.md
@@ -77,6 +79,27 @@ EpsTracked/
 
 **Sam Besley** — [github.com/sbesley04](https://github.com/sbesley04) · [linkedin.com/in/sbesley](https://www.linkedin.com/in/sbesley)  
 B.S. Data Science, International Studies — Emory University '26
+
+---
+
+## Building the site's dataset
+
+`epstracked-ui/src/data/dataset.json` is generated, so do not edit it by hand:
+
+```bash
+pip install -r requirements.txt
+export EPSTRACKED_PRIVATE_NAMES=/path/to/names.private.csv
+python -m pipeline.build_dataset
+python -m pytest
+```
+
+The build starts from `data/frozen/paper_dataset.json`, links each event to profiles through
+the reviewed names in `data/curation/names.csv`, checks every quotation against its source
+thread, and withholds the names of victims who have not spoken publicly. The private file is
+described in `data/curation/README.md`. Without it the build stops, and the tests that need it
+are skipped.
+
+The paper's numbers come from the frozen dataset, so its counts of people differ from the site's.
 
 ---
 
