@@ -33,13 +33,11 @@ export default function ThreadsPage() {
     if (e.recipient) t.entities.add(e.recipient);
   });
 
-  const threads = Object.values(threadMap).map((t) => ({
+  const threads = Object.values(threadMap).map(({ entities, ...t }) => ({
     ...t,
-    entityCount: t.entities.size,
-    entityNames: Array.from(t.entities).slice(0, 5),
+    entityCount: entities.size,
+    entityNames: Array.from(entities).slice(0, 5),
   }));
-
-  threads.sort((a, b) => b.maxLikelihood - a.maxLikelihood);
 
   return (
     <div className="p-4 md:p-8">

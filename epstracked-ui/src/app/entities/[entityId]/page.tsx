@@ -9,7 +9,6 @@ import { notFound } from "next/navigation";
 import { decodeParam, entityHref } from "@/lib/format";
 import Link from "next/link";
 import EventsTable from "@/components/EventsTable";
-import LikelihoodBadge from "@/components/LikelihoodBadge";
 import { ArrowLeft, ArrowUpRight, Users, Activity, X } from "lucide-react";
 
 interface Props {
@@ -61,7 +60,7 @@ export default async function EntityDetailPage({ params, searchParams }: Props) 
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="rounded-xl border p-4" style={CARD}>
           <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>Total Events</p>
           <p className="text-xl font-bold mt-1" style={{ color: "#6366f1" }}>{entity.totalEvents}</p>
@@ -77,12 +76,6 @@ export default async function EntityDetailPage({ params, searchParams }: Props) 
         <div className="rounded-xl border p-4" style={CARD}>
           <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>As Recipient</p>
           <p className="text-xl font-bold mt-1" style={{ color: "#f59e0b" }}>{entity.asRecipient}</p>
-        </div>
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>Avg Risk</p>
-          <p className="text-xl font-bold mt-1" style={{ color: entity.avgTraffickingLikelihood >= 0.5 ? "#ef4444" : "#f59e0b" }}>
-            {(entity.avgTraffickingLikelihood * 100).toFixed(0)}%
-          </p>
         </div>
       </div>
 
@@ -122,7 +115,6 @@ export default async function EntityDetailPage({ params, searchParams }: Props) 
                         )}
                       </p>
                     </div>
-                    <LikelihoodBadge value={conn.avgLikelihood} />
                   </Link>
                   <Link
                     href={entityHref(otherId)}

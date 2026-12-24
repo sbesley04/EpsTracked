@@ -7,7 +7,7 @@ import type { EpsEvent } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import EventTypeBadge from "./EventTypeBadge";
 import LikelihoodBadge from "./LikelihoodBadge";
-import { eventHref, truncate } from "@/lib/format";
+import { eventHref, truncate, yearOf } from "@/lib/format";
 import {
   Search,
   ChevronDown,
@@ -28,6 +28,7 @@ interface TableState {
   search: string;
   type: string;
   flag: string;
+  year: string;
   sort: SortField;
   dir: SortDir;
   page: number;
@@ -37,6 +38,7 @@ const DEFAULT_STATE: TableState = {
   search: "",
   type: "all",
   flag: "all",
+  year: "all",
   sort: "traffickingLikelihood",
   dir: "desc",
   page: 1,
@@ -44,7 +46,7 @@ const DEFAULT_STATE: TableState = {
 
 const SORT_FIELDS: SortField[] = ["traffickingLikelihood", "dateNormalized", "actor", "eventType"];
 
-/** Read table state from URL query parameters (q, type, flag, sort, dir, page). */
+/** Read table state from URL query parameters (q, type, flag, year, sort, dir, page). */
 function stateFromParams(params: URLSearchParams): TableState {
   const sort = params.get("sort") as SortField | null;
   const page = Number(params.get("page"));
@@ -54,6 +56,7 @@ function stateFromParams(params: URLSearchParams): TableState {
     flag: ["flagged", "unflagged"].includes(params.get("flag") ?? "")
       ? (params.get("flag") as string)
       : DEFAULT_STATE.flag,
+    year: yearOf(params.get("year") ?? "") ?? DEFAULT_STATE.year,
     sort: sort && SORT_FIELDS.includes(sort) ? sort : DEFAULT_STATE.sort,
     dir: params.get("dir") === "asc" ? "asc" : DEFAULT_STATE.dir,
     page: Number.isInteger(page) && page > 1 ? page : DEFAULT_STATE.page,
@@ -70,6 +73,7 @@ function writeStateToUrl(state: TableState) {
   set("q", state.search, DEFAULT_STATE.search);
   set("type", state.type, DEFAULT_STATE.type);
   set("flag", state.flag, DEFAULT_STATE.flag);
+  set("year", state.year, DEFAULT_STATE.year);
   set("sort", state.sort, DEFAULT_STATE.sort);
   set("dir", state.dir, DEFAULT_STATE.dir);
   set("page", String(state.page), String(DEFAULT_STATE.page));
@@ -167,6 +171,7 @@ function EventsTableView({
   const [search, setSearch] = useState(initial.search);
   const [typeFilter, setTypeFilter] = useState<string>(initial.type);
   const [flagFilter, setFlagFilter] = useState<string>(initial.flag);
+  const [yearFilter, setYearFilter] = useState<string>(initial.year);
   const [sortField, setSortField] = useState<SortField>(initial.sort);
   const [sortDir, setSortDir] = useState<SortDir>(initial.dir);
   const [page, setPage] = useState(initial.page);
@@ -188,6 +193,11 @@ function EventsTableView({
     return Array.from(types).filter(Boolean).sort();
   }, [events]);
 
+  const years = useMemo(() => {
+    const found = new Set(events.map((e) => yearOf(e.dateNormalized)));
+    return Array.from(found).filter((y) => y !== null).sort().reverse();
+  }, [events]);
+
   const filtered = useMemo(() => {
     let result = events;
 
@@ -205,6 +215,10 @@ function EventsTableView({
 
     if (typeFilter !== "all") {
       result = result.filter((e) => e.eventType === typeFilter);
+    }
+
+    if (yearFilter !== "all") {
+      result = result.filter((e) => yearOf(e.dateNormalized) === yearFilter);
     }
 
     if (flagFilter === "flagged") {
@@ -228,7 +242,7 @@ function EventsTableView({
     });
 
     return result;
-  }, [events, search, typeFilter, flagFilter, sortField, sortDir]);
+  }, [events, search, typeFilter, flagFilter, yearFilter, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -239,11 +253,12 @@ function EventsTableView({
       search,
       type: typeFilter,
       flag: flagFilter,
+      year: yearFilter,
       sort: sortField,
       dir: sortDir,
       page: safePage,
     });
-  }, [syncUrl, search, typeFilter, flagFilter, sortField, sortDir, safePage]);
+  }, [syncUrl, search, typeFilter, flagFilter, yearFilter, sortField, sortDir, safePage]);
   const pageStart = (safePage - 1) * PAGE_SIZE;
   const pageEnd = Math.min(pageStart + PAGE_SIZE, filtered.length);
   const pageItems = filtered.slice(pageStart, pageEnd);
@@ -304,6 +319,23 @@ function EventsTableView({
           <option value="all">All Events</option>
           <option value="flagged">Flagged Only</option>
           <option value="unflagged">Unflagged Only</option>
+        </select>
+        <select
+          aria-label="Filter by year"
+          value={yearFilter}
+          onChange={(e) => {
+            setYearFilter(e.target.value);
+            setPage(1);
+          }}
+          className="px-3 py-2 rounded-lg border text-sm outline-none cursor-pointer"
+          style={{ background: "#1a1a2e", borderColor: "#2a2a3e", color: "#e4e4ef" }}
+        >
+          <option value="all">All Years</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
         </select>
       </div>
 

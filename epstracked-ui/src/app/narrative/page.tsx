@@ -27,7 +27,7 @@ const NARRATIVES: NarrativeEntity[] = [
     id: "ENT_000015",
     heading: "Ghislaine Maxwell",
     paragraphs: [
-      "The highest-risk profile among the top entities. Two-thirds of her events are flagged, and her average trafficking likelihood is the highest of any entity with 100 or more events.",
+      "Two-thirds of the events involving her are flagged, the highest share among these five entities. About half of those flagged events are reported allegations by third parties.",
       "Appears predominantly in reported allegations (49 events) and communicative events (37). Shares 48 interactions with Epstein and 40 with the unnamed accuser.",
       "Top indicators: “alleged procurer of young women,” “instruction to appear pre-pubescent,” “procurement.”",
       "Dated events span 1990–2019, concentrated in 2011 and 2015 (the civil litigation period).",
@@ -38,7 +38,7 @@ const NARRATIVES: NarrativeEntity[] = [
     heading: "Donald Trump",
     paragraphs: [
       "Appears mostly in reported allegations (128 of 172 events), largely as the actor named in media coverage and civil filings referencing past social ties to Epstein.",
-      "64 events have confirmed dates, spanning 1993–2019 and peaking in 2016. Trafficking-flagged events are concentrated in the reported allegation category rather than direct communicative or realized events, suggesting most risk comes from third-party accounts rather than direct documented interaction.",
+      "64 events have confirmed dates, spanning 1993–2019 and peaking in 2016. Trafficking-flagged events are concentrated in the reported allegation category rather than direct communicative or realized events, suggesting most flagged language comes from third-party accounts rather than direct documented interaction.",
       "Top co-entities: the unnamed accuser (107 interactions) and Jeffrey Epstein (39).",
     ],
   },
@@ -57,7 +57,7 @@ const NARRATIVES: NarrativeEntity[] = [
     paragraphs: [
       "Primarily appears as a journalist/author source figure — 90 of his 118 events are communicative, nearly all of them with Epstein (113 interactions).",
       "Active 2004–2019, with a concentration around 2015–2016 during the media scrutiny period. The flagged rate largely reflects the content he reported on (e.g., accounts of Epstein’s behavior) rather than direct involvement.",
-      "Lowest average risk score among the five, consistent with a media intermediary role.",
+      "The lowest flagged share among the five (about a fifth), consistent with a media intermediary role.",
     ],
   },
 ];
@@ -116,7 +116,7 @@ export default function NarrativePage() {
                     style={{ color: "#a5b4fc" }}
                   >
                     {entity
-                      ? `${entity.totalEvents.toLocaleString()} total events · ${entity.flaggedEvents.toLocaleString()} flagged (${pct(entity.flaggedEvents / entity.totalEvents)}) · Avg risk: ${pct(entity.avgTraffickingLikelihood)}`
+                      ? `${entity.totalEvents.toLocaleString()} total events · ${entity.flaggedEvents.toLocaleString()} flagged (${pct(entity.flaggedEvents / entity.totalEvents)})`
                       : "Entity not found in dataset"}
                   </p>
                 </div>

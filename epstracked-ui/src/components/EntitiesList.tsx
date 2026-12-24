@@ -4,15 +4,19 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { Entity } from "@/lib/types";
 import { EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "@/lib/types";
-import LikelihoodBadge from "./LikelihoodBadge";
 import { entityHref } from "@/lib/format";
 import { Search } from "lucide-react";
 
+type EntityListItem = Pick<
+  Entity,
+  "id" | "name" | "asActor" | "totalEvents" | "flaggedEvents" | "connectionCount" | "eventTypes"
+>;
+
 interface EntitiesListProps {
-  entities: Entity[];
+  entities: EntityListItem[];
 }
 
-type SortField = "totalEvents" | "avgTraffickingLikelihood" | "flaggedEvents" | "connectionCount" | "name";
+type SortField = "totalEvents" | "flaggedEvents" | "connectionCount" | "name";
 
 export default function EntitiesList({ entities }: EntitiesListProps) {
   const [search, setSearch] = useState("");
@@ -65,7 +69,7 @@ export default function EntitiesList({ entities }: EntitiesListProps) {
           />
         </div>
         <div className="flex gap-2">
-          {(["totalEvents", "avgTraffickingLikelihood", "flaggedEvents", "connectionCount"] as SortField[]).map((field) => (
+          {(["totalEvents", "flaggedEvents", "connectionCount"] as SortField[]).map((field) => (
             <button
               key={field}
               onClick={() => toggleSort(field)}
@@ -76,7 +80,7 @@ export default function EntitiesList({ entities }: EntitiesListProps) {
                 color: sortField === field ? "#a5b4fc" : "#9999b5",
               }}
             >
-              {field === "totalEvents" ? "Events" : field === "avgTraffickingLikelihood" ? "Risk" : field === "flaggedEvents" ? "Flagged" : "Connections"}
+              {field === "totalEvents" ? "Events" : field === "flaggedEvents" ? "Flagged" : "Connections"}
             </button>
           ))}
         </div>
@@ -100,7 +104,6 @@ export default function EntitiesList({ entities }: EntitiesListProps) {
                   {entity.id}
                 </p>
               </div>
-              <LikelihoodBadge value={entity.avgTraffickingLikelihood} />
             </div>
 
             {/* Stats row */}

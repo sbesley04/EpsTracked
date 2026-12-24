@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   BarChart,
   Bar,
@@ -40,6 +41,7 @@ export default function DashboardCharts({
   likelihoodData,
   timelineData,
 }: DashboardChartsProps) {
+  const router = useRouter();
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
       {/* Event Types Pie */}
@@ -140,11 +142,17 @@ export default function DashboardCharts({
           Events by Year
         </h3>
         <p className="text-xs mt-1 mb-3" style={{ color: "#9999b5" }}>
-          Total and flagged events over the timeline
+          Select a year to see its events
         </p>
         <div style={{ width: "100%", height: 220 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={timelineData}>
+            <AreaChart
+              data={timelineData}
+              style={{ cursor: "pointer" }}
+              onClick={(state) => {
+                if (state.activeLabel) router.push(`/events?year=${state.activeLabel}`);
+              }}
+            >
               <XAxis
                 dataKey="year"
                 tick={{ fill: "#9999b5", fontSize: 11 }}

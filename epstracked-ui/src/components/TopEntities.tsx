@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Entity } from "@/lib/types";
-import LikelihoodBadge from "./LikelihoodBadge";
 import { entityHref } from "@/lib/format";
 
 interface TopEntitiesProps {
@@ -49,7 +48,6 @@ export default function TopEntities({ entities }: TopEntitiesProps) {
                   {entity.flaggedEvents} flagged
                 </span>
               )}
-              <LikelihoodBadge value={entity.avgTraffickingLikelihood} />
             </div>
           </Link>
         ))}
