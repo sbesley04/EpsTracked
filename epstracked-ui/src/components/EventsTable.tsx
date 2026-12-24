@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { EpsEvent } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
@@ -22,6 +23,62 @@ interface EventsTableProps {
 
 type SortField = "traffickingLikelihood" | "dateNormalized" | "actor" | "eventType";
 type SortDir = "asc" | "desc";
+
+interface TableState {
+  search: string;
+  type: string;
+  flag: string;
+  sort: SortField;
+  dir: SortDir;
+  page: number;
+}
+
+const DEFAULT_STATE: TableState = {
+  search: "",
+  type: "all",
+  flag: "all",
+  sort: "traffickingLikelihood",
+  dir: "desc",
+  page: 1,
+};
+
+const SORT_FIELDS: SortField[] = ["traffickingLikelihood", "dateNormalized", "actor", "eventType"];
+
+/** Read table state from URL query parameters (q, type, flag, sort, dir, page). */
+function stateFromParams(params: URLSearchParams): TableState {
+  const sort = params.get("sort") as SortField | null;
+  const page = Number(params.get("page"));
+  return {
+    search: params.get("q") ?? DEFAULT_STATE.search,
+    type: params.get("type") ?? DEFAULT_STATE.type,
+    flag: ["flagged", "unflagged"].includes(params.get("flag") ?? "")
+      ? (params.get("flag") as string)
+      : DEFAULT_STATE.flag,
+    sort: sort && SORT_FIELDS.includes(sort) ? sort : DEFAULT_STATE.sort,
+    dir: params.get("dir") === "asc" ? "asc" : DEFAULT_STATE.dir,
+    page: Number.isInteger(page) && page > 1 ? page : DEFAULT_STATE.page,
+  };
+}
+
+/** Write table state into the URL without navigating, keeping other params. */
+function writeStateToUrl(state: TableState) {
+  const params = new URLSearchParams(window.location.search);
+  const set = (key: string, value: string, fallback: string) => {
+    if (value === fallback) params.delete(key);
+    else params.set(key, value);
+  };
+  set("q", state.search, DEFAULT_STATE.search);
+  set("type", state.type, DEFAULT_STATE.type);
+  set("flag", state.flag, DEFAULT_STATE.flag);
+  set("sort", state.sort, DEFAULT_STATE.sort);
+  set("dir", state.dir, DEFAULT_STATE.dir);
+  set("page", String(state.page), String(DEFAULT_STATE.page));
+  const query = params.toString();
+  const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  if (url !== `${window.location.pathname}${window.location.search}`) {
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
 
 const PAGE_SIZE = 50;
 
@@ -81,14 +138,38 @@ function SortIcon({
   return sortDir === "desc" ? <ChevronDown size={14} /> : <ChevronUp size={14} />;
 }
 
+/**
+ * Searchable, sortable, paginated events table. Filters are mirrored in the
+ * URL so a filtered view can be bookmarked or shared.
+ */
 export default function EventsTable({ events }: EventsTableProps) {
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [flagFilter, setFlagFilter] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>("traffickingLikelihood");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [page, setPage] = useState(1);
+  // Prerendering has no query string: render the default view until the
+  // browser can read the URL.
+  return (
+    <Suspense fallback={<EventsTableView events={events} initial={DEFAULT_STATE} syncUrl={false} />}>
+      <UrlSyncedEventsTable events={events} />
+    </Suspense>
+  );
+}
+
+function UrlSyncedEventsTable({ events }: EventsTableProps) {
+  const params = useSearchParams();
+  const [initial] = useState(() => stateFromParams(new URLSearchParams(params.toString())));
+  return <EventsTableView events={events} initial={initial} syncUrl />;
+}
+
+function EventsTableView({
+  events,
+  initial,
+  syncUrl,
+}: EventsTableProps & { initial: TableState; syncUrl: boolean }) {
+  const [searchInput, setSearchInput] = useState(initial.search);
+  const [search, setSearch] = useState(initial.search);
+  const [typeFilter, setTypeFilter] = useState<string>(initial.type);
+  const [flagFilter, setFlagFilter] = useState<string>(initial.flag);
+  const [sortField, setSortField] = useState<SortField>(initial.sort);
+  const [sortDir, setSortDir] = useState<SortDir>(initial.dir);
+  const [page, setPage] = useState(initial.page);
 
   // Debounce search input (180ms); resetting pagination happens inline when
   // the debounced value actually changes, keeping setState out of effects.
@@ -151,6 +232,18 @@ export default function EventsTable({ events }: EventsTableProps) {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (!syncUrl) return;
+    writeStateToUrl({
+      search,
+      type: typeFilter,
+      flag: flagFilter,
+      sort: sortField,
+      dir: sortDir,
+      page: safePage,
+    });
+  }, [syncUrl, search, typeFilter, flagFilter, sortField, sortDir, safePage]);
   const pageStart = (safePage - 1) * PAGE_SIZE;
   const pageEnd = Math.min(pageStart + PAGE_SIZE, filtered.length);
   const pageItems = filtered.slice(pageStart, pageEnd);
