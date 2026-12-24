@@ -2,10 +2,10 @@
 
 Reads the relevance-filter output (scripts/data/filtered_relevant.csv) and the
 final pipeline output used by the web interface
-(epstracked-ui/src/data/dataset.json) and prints one JSON object.
+(data/frozen/paper_dataset.json) and prints one JSON object.
 
 Usage:
-    python scripts/paper_stats.py scripts/data/filtered_relevant.csv epstracked-ui/src/data/dataset.json
+    python scripts/paper_stats.py scripts/data/filtered_relevant.csv data/frozen/paper_dataset.json
 """
 
 import csv

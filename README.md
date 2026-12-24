@@ -88,7 +88,7 @@ repository is checked with [osaudit](https://github.com/ASSERT-KTH/osaudit) (`os
 
 | Paper | Produced by | Data |
 |---|---|---|
-| §4.1–4.3 corpus counts, event types, flag rates, entity figures | `python scripts/paper_stats.py scripts/data/filtered_relevant.csv epstracked-ui/src/data/dataset.json` | `results/corpus_stats.json` |
+| §4.1–4.3 corpus counts, event types, flag rates, entity figures | `python scripts/paper_stats.py scripts/data/filtered_relevant.csv data/frozen/paper_dataset.json` | `results/corpus_stats.json` |
 | Table 2 (precision, recall, F1), Round 7 agreement (Cohen's κ) | `python scripts/eval_metrics.py data/annotations` | `results/trafficking_eval.json` |
 | Figure 1 | `python scripts/make_figures.py results/corpus_stats.json paper/figures` | `paper/figures/*.pdf` |
 
@@ -97,8 +97,8 @@ input and the commit in a `provenance` block:
 
 ```bash
 pip install -r requirements.txt
-osaudit run --input scripts/data/filtered_relevant.csv --input epstracked-ui/src/data/dataset.json \
-  -o results/corpus_stats.json -- python3 scripts/paper_stats.py scripts/data/filtered_relevant.csv epstracked-ui/src/data/dataset.json
+osaudit run --input scripts/data/filtered_relevant.csv --input data/frozen/paper_dataset.json \
+  -o results/corpus_stats.json -- python3 scripts/paper_stats.py scripts/data/filtered_relevant.csv data/frozen/paper_dataset.json
 osaudit run --input data/annotations -o results/trafficking_eval.json -- python3 scripts/eval_metrics.py data/annotations
 osaudit            # silent and exit 0 when every number is traced
 ```
@@ -108,7 +108,7 @@ of Epstein estate documents, as threaded by the Hugging Face dataset
 `notesbymuneeb/epstein-emails` (`scripts/sample_data.py`). The relevance filter
 (`scripts/filtering_prompt.py`) kept the 896 threads in `scripts/data/filtered_relevant.csv`;
 the extraction pipeline (`scripts/Entity Extraction/Jason_entity_extraction_Round4.py`,
-Claude Haiku 4.5) produced the final events in `epstracked-ui/src/data/dataset.json`.
+Claude Haiku 4.5) produced the final events in `data/frozen/paper_dataset.json`.
 
 **Hand labels.** `data/annotations/round{3,4,6,7}_trafficking_labels.xlsx` are the annotation
 workbooks for the evaluated calibration rounds, exported from the team's shared drive; the
