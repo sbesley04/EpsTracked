@@ -3,6 +3,7 @@ import { Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import TopNav from "@/components/TopNav";
+import { Analytics } from "@vercel/analytics/next";
 
 const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif" });
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             .
           </p>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
