@@ -1,55 +1,231 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useId, useRef, useState, useMemo, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { EpsEvent } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
-import EventTypeBadge from "./EventTypeBadge";
-import LikelihoodBadge from "./LikelihoodBadge";
-import {
-  Search,
-  ChevronDown,
-  ChevronUp,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import Likelihood from "./Likelihood";
+import Pager from "./Pager";
+import Quote from "./Quote";
+import { eventHref, parties, threadHref, yearOf } from "@/lib/format";
 
 interface EventsTableProps {
   events: EpsEvent[];
-  title?: string;
+  /** Hide the flag filter where every event is already flagged. */
+  flaggedOnly?: boolean;
 }
 
 type SortField = "traffickingLikelihood" | "dateNormalized" | "actor" | "eventType";
 type SortDir = "asc" | "desc";
 
+interface TableState {
+  search: string;
+  type: string;
+  flag: string;
+  year: string;
+  sort: SortField;
+  dir: SortDir;
+  page: number;
+}
+
+const DEFAULT_STATE: TableState = {
+  search: "",
+  type: "all",
+  flag: "all",
+  year: "all",
+  sort: "traffickingLikelihood",
+  dir: "desc",
+  page: 1,
+};
+
+const SORT_FIELDS: SortField[] = ["traffickingLikelihood", "dateNormalized", "actor", "eventType"];
+
+/** Read table state from URL query parameters (q, type, flag, year, sort, dir, page). */
+function stateFromParams(params: URLSearchParams): TableState {
+  const sort = params.get("sort") as SortField | null;
+  const page = Number(params.get("page"));
+  return {
+    search: params.get("q") ?? DEFAULT_STATE.search,
+    type: params.get("type") ?? DEFAULT_STATE.type,
+    flag: ["flagged", "unflagged"].includes(params.get("flag") ?? "")
+      ? (params.get("flag") as string)
+      : DEFAULT_STATE.flag,
+    year: yearOf(params.get("year") ?? "") ?? DEFAULT_STATE.year,
+    sort: sort && SORT_FIELDS.includes(sort) ? sort : DEFAULT_STATE.sort,
+    dir: params.get("dir") === "asc" ? "asc" : DEFAULT_STATE.dir,
+    page: Number.isInteger(page) && page > 1 ? page : DEFAULT_STATE.page,
+  };
+}
+
+/** Write table state into the URL without navigating, keeping other params. */
+function writeStateToUrl(state: TableState) {
+  const params = new URLSearchParams(window.location.search);
+  const set = (key: string, value: string, fallback: string) => {
+    if (value === fallback) params.delete(key);
+    else params.set(key, value);
+  };
+  set("q", state.search, DEFAULT_STATE.search);
+  set("type", state.type, DEFAULT_STATE.type);
+  set("flag", state.flag, DEFAULT_STATE.flag);
+  set("year", state.year, DEFAULT_STATE.year);
+  set("sort", state.sort, DEFAULT_STATE.sort);
+  set("dir", state.dir, DEFAULT_STATE.dir);
+  set("page", String(state.page), String(DEFAULT_STATE.page));
+  const query = params.toString();
+  const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+  if (url !== `${window.location.pathname}${window.location.search}`) {
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
+
 const PAGE_SIZE = 50;
 
-function SortIcon({
-  field,
-  sortField,
-  sortDir,
-}: {
-  field: SortField;
-  sortField: SortField;
-  sortDir: SortDir;
-}) {
-  if (sortField !== field) return null;
-  return sortDir === "desc" ? <ChevronDown size={14} /> : <ChevronUp size={14} />;
+const CSV_COLUMNS: (keyof EpsEvent)[] = [
+  "eventId",
+  "threadId",
+  "subject",
+  "eventType",
+  "actor",
+  "recipient",
+  "eventDescription",
+  "quotedEvidence",
+  "dateNormalized",
+  "dateConfidence",
+  "locationNormalized",
+  "traffickingFlag",
+  "traffickingLikelihood",
+  "judgementConfidence",
+  "traffickingIndicators",
+  "flagReasoning",
+];
+
+function csvCell(value: unknown): string {
+  let text = String(value ?? "");
+  // Text from the documents must not run as a spreadsheet formula.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-function truncate(text: string, n: number) {
-  if (!text) return "";
-  return text.length > n ? `${text.slice(0, n).trimEnd()}…` : text;
+function downloadCsv(events: EpsEvent[]) {
+  const rows = [
+    CSV_COLUMNS.join(","),
+    ...events.map((e) => CSV_COLUMNS.map((c) => csvCell(e[c])).join(",")),
+  ];
+  // BOM so Excel opens the file as UTF-8.
+  const blob = new Blob(["\ufeff" + rows.join("\r\n")], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `epstracked-events-${events.length}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
-export default function EventsTable({ events }: EventsTableProps) {
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [flagFilter, setFlagFilter] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>("traffickingLikelihood");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [page, setPage] = useState(1);
+const SORT_OPTIONS: { value: `${SortField}:${SortDir}`; label: string }[] = [
+  { value: "traffickingLikelihood:desc", label: "Highest likelihood" },
+  { value: "traffickingLikelihood:asc", label: "Lowest likelihood" },
+  { value: "dateNormalized:desc", label: "Newest first" },
+  { value: "dateNormalized:asc", label: "Oldest first" },
+  { value: "actor:asc", label: "Actor, A to Z" },
+  { value: "actor:desc", label: "Actor, Z to A" },
+  { value: "eventType:asc", label: "Type, A to Z" },
+  { value: "eventType:desc", label: "Type, Z to A" },
+];
+
+/** One event; opens in place to show the quoted text and the model's reasoning. */
+function EventRow({ event }: { event: EpsEvent }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <li className={open ? "bg-sheet" : "odd:bg-sheet/50"}>
+      <button
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="w-full text-left cursor-pointer px-3 md:px-4 py-3 grid grid-cols-[4rem_1fr] lg:grid-cols-[4rem_1fr_11rem_6.5rem] gap-x-4 md:gap-x-6 gap-y-1 hover:bg-sheet"
+      >
+        <Likelihood value={event.traffickingLikelihood} flagged={event.traffickingFlag} />
+        <span className="min-w-0">
+          <span className="block font-semibold break-words">{parties(event)}</span>
+          <span className={`block text-[0.9375rem] text-soft leading-snug mt-0.5 ${open ? "" : "line-clamp-2"}`}>
+            {event.eventDescription}
+          </span>
+        </span>
+        <span className="col-start-2 lg:col-start-auto text-[0.9375rem] text-soft">
+          {EVENT_TYPE_LABELS[event.eventType] ?? event.eventType}
+        </span>
+        <span className="col-start-2 lg:col-start-auto text-[0.9375rem] text-soft">
+          {event.dateNormalized || "No date"}
+        </span>
+      </button>
+      <div id={panelId} className="fold" data-open={open} inert={!open}>
+        <div>
+          <div className="px-3 md:px-4 lg:pl-[6.5rem] pb-6 pt-2 max-w-4xl space-y-4">
+            {event.quotedEvidence && (
+              <Quote text={event.quotedEvidence} flagged={event.traffickingFlag} className="text-lg" />
+            )}
+            {event.flagReasoning && (
+              <p className="text-[0.9375rem] leading-relaxed">
+                <span className="font-semibold">Why the model scored it this way: </span>
+                {event.flagReasoning}
+              </p>
+            )}
+            <p className="flex flex-wrap gap-x-6 gap-y-1">
+              {event.eventId && (
+                <Link href={eventHref(event.eventId)} className="link">
+                  Open event
+                </Link>
+              )}
+              <Link href={threadHref(event.threadId)} className="link">
+                Open thread
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Searchable, sortable, paginated events table. Filters are mirrored in the
+ * URL so a filtered view can be bookmarked or shared.
+ */
+export default function EventsTable(props: EventsTableProps) {
+  // Prerendering has no query string: render the default view until the
+  // browser can read the URL.
+  return (
+    <Suspense fallback={<EventsTableView {...props} initial={DEFAULT_STATE} syncUrl={false} />}>
+      <UrlSyncedEventsTable {...props} />
+    </Suspense>
+  );
+}
+
+function UrlSyncedEventsTable(props: EventsTableProps) {
+  const params = useSearchParams();
+  const [initial] = useState(() => stateFromParams(new URLSearchParams(params.toString())));
+  return <EventsTableView {...props} initial={initial} syncUrl />;
+}
+
+function EventsTableView({
+  events,
+  flaggedOnly = false,
+  initial,
+  syncUrl,
+}: EventsTableProps & { initial: TableState; syncUrl: boolean }) {
+  const [searchInput, setSearchInput] = useState(initial.search);
+  const [search, setSearch] = useState(initial.search);
+  const [typeFilter, setTypeFilter] = useState<string>(initial.type);
+  const [flagFilter, setFlagFilter] = useState<string>(initial.flag);
+  const [yearFilter, setYearFilter] = useState<string>(initial.year);
+  const [sortField, setSortField] = useState<SortField>(initial.sort);
+  const [sortDir, setSortDir] = useState<SortDir>(initial.dir);
+  const [page, setPage] = useState(initial.page);
+  const topRef = useRef<HTMLDivElement>(null);
 
   // Debounce search input (180ms); resetting pagination happens inline when
   // the debounced value actually changes, keeping setState out of effects.
@@ -66,6 +242,11 @@ export default function EventsTable({ events }: EventsTableProps) {
   const eventTypes = useMemo(() => {
     const types = new Set(events.map((e) => e.eventType));
     return Array.from(types).filter(Boolean).sort();
+  }, [events]);
+
+  const years = useMemo(() => {
+    const found = new Set(events.map((e) => yearOf(e.dateNormalized)));
+    return Array.from(found).filter((y) => y !== null).sort().reverse();
   }, [events]);
 
   const filtered = useMemo(() => {
@@ -87,6 +268,10 @@ export default function EventsTable({ events }: EventsTableProps) {
       result = result.filter((e) => e.eventType === typeFilter);
     }
 
+    if (yearFilter !== "all") {
+      result = result.filter((e) => yearOf(e.dateNormalized) === yearFilter);
+    }
+
     if (flagFilter === "flagged") {
       result = result.filter((e) => e.traffickingFlag);
     } else if (flagFilter === "unflagged") {
@@ -98,7 +283,11 @@ export default function EventsTable({ events }: EventsTableProps) {
       if (sortField === "traffickingLikelihood") {
         cmp = a.traffickingLikelihood - b.traffickingLikelihood;
       } else if (sortField === "dateNormalized") {
-        cmp = (a.dateNormalized || "").localeCompare(b.dateNormalized || "");
+        // Events without a real year go last in either direction.
+        const undated =
+          Number(!yearOf(a.dateNormalized)) - Number(!yearOf(b.dateNormalized));
+        if (undated !== 0) return undated;
+        cmp = a.dateNormalized.localeCompare(b.dateNormalized);
       } else if (sortField === "actor") {
         cmp = a.actor.localeCompare(b.actor);
       } else if (sortField === "eventType") {
@@ -108,321 +297,141 @@ export default function EventsTable({ events }: EventsTableProps) {
     });
 
     return result;
-  }, [events, search, typeFilter, flagFilter, sortField, sortDir]);
+  }, [events, search, typeFilter, flagFilter, yearFilter, sortField, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (!syncUrl) return;
+    writeStateToUrl({
+      search,
+      type: typeFilter,
+      flag: flagFilter,
+      year: yearFilter,
+      sort: sortField,
+      dir: sortDir,
+      page: safePage,
+    });
+  }, [syncUrl, search, typeFilter, flagFilter, yearFilter, sortField, sortDir, safePage]);
   const pageStart = (safePage - 1) * PAGE_SIZE;
   const pageEnd = Math.min(pageStart + PAGE_SIZE, filtered.length);
   const pageItems = filtered.slice(pageStart, pageEnd);
 
-  const toggleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDir(sortDir === "desc" ? "asc" : "desc");
-    } else {
-      setSortField(field);
-      setSortDir("desc");
-    }
-    setPage(1);
-  };
-
   return (
-    <div>
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2 md:gap-3 mb-4">
-        <div
-          className="flex items-center gap-2 px-3 py-2 rounded-lg border flex-1 min-w-[180px]"
-          style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-        >
-          <Search size={16} style={{ color: "#9999b5" }} />
-          <input
-            type="text"
-            placeholder="Search events, actors, evidence..."
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="bg-transparent text-sm outline-none flex-1 min-w-0"
-            style={{ color: "#e4e4ef" }}
-          />
-        </div>
+    <div ref={topRef}>
+      <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 mb-4">
+        <input
+          type="search"
+          aria-label="Search events"
+          placeholder="Search names, descriptions and quotes"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="control col-span-2 md:flex-1 md:min-w-72"
+        />
         <select
+          aria-label="Filter by type"
           value={typeFilter}
           onChange={(e) => {
             setTypeFilter(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-lg border text-sm outline-none cursor-pointer"
-          style={{ background: "#1a1a2e", borderColor: "#2a2a3e", color: "#e4e4ef" }}
+          className="control"
         >
-          <option value="all">All Types</option>
+          <option value="all">All types</option>
           {eventTypes.map((t) => (
             <option key={t} value={t}>
               {EVENT_TYPE_LABELS[t] || t}
             </option>
           ))}
         </select>
+        {!flaggedOnly && (
+          <select
+            aria-label="Filter by flag"
+            value={flagFilter}
+            onChange={(e) => {
+              setFlagFilter(e.target.value);
+              setPage(1);
+            }}
+            className="control"
+          >
+            <option value="all">Flagged or not</option>
+            <option value="flagged">Flagged only</option>
+            <option value="unflagged">Not flagged</option>
+          </select>
+        )}
         <select
-          value={flagFilter}
+          aria-label="Filter by year"
+          value={yearFilter}
           onChange={(e) => {
-            setFlagFilter(e.target.value);
+            setYearFilter(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-lg border text-sm outline-none cursor-pointer"
-          style={{ background: "#1a1a2e", borderColor: "#2a2a3e", color: "#e4e4ef" }}
+          className="control"
         >
-          <option value="all">All Events</option>
-          <option value="flagged">Flagged Only</option>
-          <option value="unflagged">Unflagged Only</option>
+          <option value="all">All years</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Sort events"
+          value={`${sortField}:${sortDir}`}
+          onChange={(e) => {
+            const [field, dir] = e.target.value.split(":") as [SortField, SortDir];
+            setSortField(field);
+            setSortDir(dir);
+            setPage(1);
+          }}
+          className="control"
+        >
+          {SORT_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
 
-      {/* Results count */}
-      <p className="text-xs mb-3" style={{ color: "#9999b5" }}>
-        Showing {filtered.length === 0 ? 0 : pageStart + 1}–{pageEnd} of{" "}
-        {filtered.length.toLocaleString()} events
-        {filtered.length !== events.length && (
-          <> (filtered from {events.length.toLocaleString()})</>
-        )}
-      </p>
-
-      {/* Mobile card list */}
-      <div className="md:hidden space-y-2">
-        {pageItems.map((event, index) => (
-          <Link
-            key={`${event.eventId}-${index}`}
-            href={`/events/${event.eventId}`}
-            className="block rounded-xl border p-3 transition-colors hover:bg-[#1e1e35]"
-            style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-          >
-            <div className="flex items-start gap-2 mb-2">
-              <span
-                className="w-2 h-2 rounded-full flex-shrink-0 mt-1.5"
-                style={{
-                  background: event.traffickingFlag ? "#ef4444" : "#2a2a3e",
-                  animation: event.traffickingFlag
-                    ? "pulse-dot 2s ease-in-out infinite"
-                    : undefined,
-                }}
-              />
-              <div className="min-w-0 flex-1">
-                <p
-                  className="text-sm font-medium leading-tight"
-                  style={{ color: "#e4e4ef" }}
-                >
-                  {event.actor}
-                </p>
-                <p className="text-xs mt-0.5" style={{ color: "#9999b5" }}>
-                  → {event.recipient}
-                </p>
-              </div>
-              <LikelihoodBadge value={event.traffickingLikelihood} />
-            </div>
-            <p
-              className="text-xs leading-relaxed mb-2"
-              style={{ color: "#9999b5" }}
-            >
-              {truncate(event.eventDescription, 140)}
-            </p>
-            <div className="flex items-center justify-between gap-2">
-              <EventTypeBadge type={event.eventType} />
-              <span className="text-xs" style={{ color: "#9999b5" }}>
-                {event.dateNormalized || "—"}
-              </span>
-            </div>
-          </Link>
-        ))}
-        {pageItems.length === 0 && (
-          <div
-            className="rounded-xl border p-6 text-center text-sm"
-            style={{ background: "#1a1a2e", borderColor: "#2a2a3e", color: "#9999b5" }}
-          >
-            No events match your filters.
-          </div>
-        )}
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <p className="text-soft" role="status">
+          Showing {filtered.length === 0 ? 0 : pageStart + 1} to {pageEnd} of{" "}
+          {filtered.length.toLocaleString()} events
+          {filtered.length !== events.length && (
+            <> (filtered from {events.length.toLocaleString()})</>
+          )}
+        </p>
+        <button
+          onClick={() => downloadCsv(filtered)}
+          disabled={filtered.length === 0}
+          className="control flex-shrink-0"
+        >
+          Download CSV
+        </button>
       </div>
 
-      {/* Desktop table */}
-      <div
-        className="hidden md:block rounded-xl border overflow-hidden"
-        style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr style={{ borderBottom: "1px solid #2a2a3e" }}>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: "#9999b5" }}
-                >
-                  Flag
-                </th>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none"
-                  style={{ color: "#9999b5" }}
-                  onClick={() => toggleSort("actor")}
-                >
-                  <span className="flex items-center gap-1">
-                    Actor → Recipient{" "}
-                    <SortIcon field="actor" sortField={sortField} sortDir={sortDir} />
-                  </span>
-                </th>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none"
-                  style={{ color: "#9999b5" }}
-                  onClick={() => toggleSort("eventType")}
-                >
-                  <span className="flex items-center gap-1">
-                    Type{" "}
-                    <SortIcon
-                      field="eventType"
-                      sortField={sortField}
-                      sortDir={sortDir}
-                    />
-                  </span>
-                </th>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: "#9999b5" }}
-                >
-                  Description
-                </th>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none"
-                  style={{ color: "#9999b5" }}
-                  onClick={() => toggleSort("traffickingLikelihood")}
-                >
-                  <span className="flex items-center gap-1">
-                    Likelihood{" "}
-                    <SortIcon
-                      field="traffickingLikelihood"
-                      sortField={sortField}
-                      sortDir={sortDir}
-                    />
-                  </span>
-                </th>
-                <th
-                  className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer select-none"
-                  style={{ color: "#9999b5" }}
-                  onClick={() => toggleSort("dateNormalized")}
-                >
-                  <span className="flex items-center gap-1">
-                    Date{" "}
-                    <SortIcon
-                      field="dateNormalized"
-                      sortField={sortField}
-                      sortDir={sortDir}
-                    />
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageItems.map((event, index) => (
-                <tr
-                  key={`${event.eventId}-${index}`}
-                  className="transition-colors hover:bg-[#1e1e35] cursor-pointer"
-                  style={{ borderBottom: "1px solid #2a2a3e" }}
-                >
-                  <td className="px-4 py-3">
-                    {event.traffickingFlag ? (
-                      <span
-                        className="w-2.5 h-2.5 rounded-full inline-block"
-                        style={{
-                          background: "#ef4444",
-                          animation: "pulse-dot 2s ease-in-out infinite",
-                        }}
-                      />
-                    ) : (
-                      <span
-                        className="w-2.5 h-2.5 rounded-full inline-block"
-                        style={{ background: "#2a2a3e" }}
-                      />
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link href={`/events/${event.eventId}`} className="block">
-                      <p
-                        className="font-medium text-sm"
-                        style={{ color: "#e4e4ef" }}
-                      >
-                        {event.actor}
-                      </p>
-                      <p className="text-xs" style={{ color: "#9999b5" }}>
-                        → {event.recipient}
-                      </p>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <EventTypeBadge type={event.eventType} />
-                  </td>
-                  <td className="px-4 py-3 max-w-xs">
-                    <Link href={`/events/${event.eventId}`}>
-                      <p className="text-xs" style={{ color: "#9999b5" }}>
-                        {truncate(event.eventDescription, 120)}
-                      </p>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <LikelihoodBadge
-                      value={event.traffickingLikelihood}
-                      showBar
-                    />
-                  </td>
-                  <td
-                    className="px-4 py-3 text-xs whitespace-nowrap"
-                    style={{ color: "#9999b5" }}
-                  >
-                    {event.dateNormalized || "—"}
-                  </td>
-                </tr>
-              ))}
-              {pageItems.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-8 text-center text-sm"
-                    style={{ color: "#9999b5" }}
-                  >
-                    No events match your filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Pagination */}
-      {filtered.length > PAGE_SIZE && (
-        <div className="flex items-center justify-between mt-4 gap-3">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-            className="flex items-center gap-1 px-3 py-2 rounded-lg border text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: "#1a1a2e",
-              borderColor: "#2a2a3e",
-              color: "#e4e4ef",
-            }}
-          >
-            <ChevronLeft size={14} /> Prev
-          </button>
-          <span className="text-xs" style={{ color: "#9999b5" }}>
-            Page {safePage} of {totalPages}
-          </span>
-          <button
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={safePage >= totalPages}
-            className="flex items-center gap-1 px-3 py-2 rounded-lg border text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: "#1a1a2e",
-              borderColor: "#2a2a3e",
-              color: "#e4e4ef",
-            }}
-          >
-            Next <ChevronRight size={14} />
-          </button>
-        </div>
+      {pageItems.length > 0 ? (
+        <ul>
+          {pageItems.map((event) => (
+            <EventRow key={`${event.threadId}/${event.eventId}`} event={event} />
+          ))}
+        </ul>
+      ) : (
+        <p className="bg-sheet px-4 py-10 text-center">
+          No events match. Try a shorter search or set a filter back to “All”.
+        </p>
       )}
+
+      <Pager
+        page={safePage}
+        totalPages={totalPages}
+        onChange={(next) => {
+          setPage(next);
+          topRef.current?.scrollIntoView();
+        }}
+      />
     </div>
   );
 }

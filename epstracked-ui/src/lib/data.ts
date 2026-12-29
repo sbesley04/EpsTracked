@@ -1,7 +1,10 @@
 import dataset from "@/data/dataset.json";
+import { yearOf } from "./format";
 import type { Dataset, EpsEvent, Entity, Connection, Summary } from "./types";
 
 const data = dataset as unknown as Dataset;
+const eventsById = new Map(data.events.map((e) => [e.eventId, e]));
+const entitiesById = new Map(data.entities.map((e) => [e.id, e]));
 
 export function getAllEvents(): EpsEvent[] {
   return data.events;
@@ -12,11 +15,18 @@ export function getFlaggedEvents(): EpsEvent[] {
 }
 
 export function getEventById(eventId: string): EpsEvent | undefined {
-  return data.events.find((e) => e.eventId === eventId);
+  return eventsById.get(eventId);
 }
 
+const eventsByThread = new Map<string, EpsEvent[]>();
+data.events.forEach((e) => {
+  const list = eventsByThread.get(e.threadId);
+  if (list) list.push(e);
+  else eventsByThread.set(e.threadId, [e]);
+});
+
 export function getEventsByThread(threadId: string): EpsEvent[] {
-  return data.events.filter((e) => e.threadId === threadId);
+  return eventsByThread.get(threadId) ?? [];
 }
 
 export function getEventsByEntity(entityId: string): EpsEvent[] {
@@ -30,17 +40,7 @@ export function getAllEntities(): Entity[] {
 }
 
 export function getEntityById(entityId: string): Entity | undefined {
-  return data.entities.find((e) => e.id === entityId);
-}
-
-export function getEntityByName(name: string): Entity | undefined {
-  return data.entities.find(
-    (e) => e.name.toLowerCase() === name.toLowerCase()
-  );
-}
-
-export function getAllConnections(): Connection[] {
-  return data.connections;
+  return entitiesById.get(entityId);
 }
 
 export function getConnectionsForEntity(entityId: string): Connection[] {
@@ -58,10 +58,7 @@ export function getEntityName(entityId: string): string {
   return entity?.name ?? entityId;
 }
 
-/**
- * Timeline of events by year where the given entity is the primary actor.
- * For "narrative" views focused on a specific actor.
- */
+/** Dated events per year in which the entity is the actor or recipient. */
 export function getEntityTimeline(entityId: string): {
   year: string;
   total: number;
@@ -70,9 +67,8 @@ export function getEntityTimeline(entityId: string): {
   const events = getEventsByEntity(entityId);
   const map: Record<string, { total: number; flagged: number }> = {};
   events.forEach((e) => {
-    if (!e.dateNormalized) return;
-    const year = e.dateNormalized.substring(0, 4);
-    if (!/^\d{4}$/.test(year)) return;
+    const year = yearOf(e.dateNormalized);
+    if (!year) return;
     if (!map[year]) map[year] = { total: 0, flagged: 0 };
     map[year].total++;
     if (e.traffickingFlag) map[year].flagged++;
@@ -80,26 +76,4 @@ export function getEntityTimeline(entityId: string): {
   return Object.entries(map)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([year, v]) => ({ year, ...v }));
-}
-
-export function getLikelihoodLevel(likelihood: number): {
-  label: string;
-  color: string;
-  bg: string;
-} {
-  if (likelihood >= 0.7)
-    return { label: "High", color: "text-red-400", bg: "bg-red-500/20" };
-  if (likelihood >= 0.4)
-    return {
-      label: "Medium",
-      color: "text-amber-400",
-      bg: "bg-amber-500/20",
-    };
-  if (likelihood >= 0.2)
-    return { label: "Low", color: "text-blue-400", bg: "bg-blue-500/20" };
-  return {
-    label: "Minimal",
-    color: "text-slate-400",
-    bg: "bg-slate-500/20",
-  };
 }

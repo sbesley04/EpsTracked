@@ -4,171 +4,118 @@ import {
   getConnectionsForEntity,
   getEntityName,
 } from "@/lib/data";
-import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "@/lib/types";
+import { EVENT_TYPE_LABELS } from "@/lib/types";
 import { notFound } from "next/navigation";
+import { decodeParam, entityHref } from "@/lib/format";
 import Link from "next/link";
-import EventTypeBadge from "@/components/EventTypeBadge";
-import LikelihoodBadge from "@/components/LikelihoodBadge";
-import { ArrowLeft, Users, Activity } from "lucide-react";
+import ShowMore from "@/components/ShowMore";
+import EventsTable from "@/components/EventsTable";
+import PageHeader from "@/components/PageHeader";
+import SplitBar from "@/components/SplitBar";
 
 interface Props {
   params: Promise<{ entityId: string }>;
+  searchParams: Promise<{ with?: string | string[] }>;
 }
 
-export default async function EntityDetailPage({ params }: Props) {
-  const { entityId } = await params;
+export default async function EntityDetailPage({ params, searchParams }: Props) {
+  const entityId = decodeParam((await params).entityId);
   const entity = getEntityById(entityId);
   if (!entity) return notFound();
 
-  const events = getEventsByEntity(entityId);
-  const connections = getConnectionsForEntity(entityId);
+  const allEvents = getEventsByEntity(entityId);
+  const connections = [...getConnectionsForEntity(entityId)].sort(
+    (a, b) => b.count - a.count
+  );
 
-  const CARD = { background: "#1a1a2e", borderColor: "#2a2a3e" };
+  // ?with=<entityId> narrows the events to those shared with another entity.
+  const withParam = (await searchParams).with;
+  const withId = typeof withParam === "string" ? withParam : undefined;
+  const withEntity = withId ? getEntityById(withId) : undefined;
+  const events = withEntity
+    ? allEvents.filter(
+        (e) => e.actorEntityId === withEntity.id || e.recipientEntityId === withEntity.id
+      )
+    : allEvents;
+  const pageHref = entityHref(entityId);
+
+  const maxShared = connections[0]?.count ?? 1;
+  const types = Object.entries(entity.eventTypes).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl">
-      <Link
-        href="/entities"
-        className="inline-flex items-center gap-1.5 text-sm mb-6 transition-colors"
-        style={{ color: "#9999b5" }}
-      >
-        <ArrowLeft size={16} /> Back to Entities
-      </Link>
+    <>
+      <PageHeader title={entity.name}>
+        {entity.totalEvents.toLocaleString()} {entity.totalEvents === 1 ? "event" : "events"}: the
+        actor in {entity.asActor.toLocaleString()} and the recipient in{" "}
+        {entity.asRecipient.toLocaleString()}. The text of {entity.flaggedEvents.toLocaleString()} was
+        flagged, which describes the passages and not the person.
+      </PageHeader>
 
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold" style={{ color: "#e4e4ef" }}>
-          {entity.name}
-        </h1>
-        <p className="text-sm font-mono mt-1" style={{ color: "#9999b5" }}>
-          {entity.id}
-        </p>
-      </div>
-
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>Total Events</p>
-          <p className="text-xl font-bold mt-1" style={{ color: "#6366f1" }}>{entity.totalEvents}</p>
-        </div>
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>Flagged</p>
-          <p className="text-xl font-bold mt-1" style={{ color: "#ef4444" }}>{entity.flaggedEvents}</p>
-        </div>
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>As Actor</p>
-          <p className="text-xl font-bold mt-1" style={{ color: "#10b981" }}>{entity.asActor}</p>
-        </div>
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>As Recipient</p>
-          <p className="text-xl font-bold mt-1" style={{ color: "#f59e0b" }}>{entity.asRecipient}</p>
-        </div>
-        <div className="rounded-xl border p-4" style={CARD}>
-          <p className="text-xs uppercase tracking-wider" style={{ color: "#9999b5" }}>Avg Risk</p>
-          <p className="text-xl font-bold mt-1" style={{ color: entity.avgTraffickingLikelihood >= 0.5 ? "#ef4444" : "#f59e0b" }}>
-            {(entity.avgTraffickingLikelihood * 100).toFixed(0)}%
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Events list */}
-        <div className="lg:col-span-2">
-          <div className="rounded-xl border overflow-hidden" style={CARD}>
-            <div className="px-5 py-4 border-b" style={{ borderColor: "#2a2a3e" }}>
-              <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: "#e4e4ef" }}>
-                <Activity size={16} style={{ color: "#6366f1" }} />
-                Events ({events.length})
-              </h2>
-            </div>
-            <div className="divide-y" style={{ borderColor: "#2a2a3e" }}>
-              {events.map((event, index) => (
-                <Link
-                  key={`${event.eventId}-${index}`}
-                  href={`/events/${event.eventId}`}
-                  className="block px-5 py-3 transition-colors hover:bg-[#1e1e35]"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        {event.traffickingFlag && (
-                          <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: "#ef4444" }} />
-                        )}
-                        <span className="text-xs font-medium" style={{ color: "#e4e4ef" }}>
-                          {event.actor} → {event.recipient}
-                        </span>
-                        <EventTypeBadge type={event.eventType} />
-                      </div>
-                      <p className="text-xs truncate" style={{ color: "#9999b5" }}>
-                        {event.eventDescription.substring(0, 120)}...
-                      </p>
-                    </div>
-                    <LikelihoodBadge value={event.traffickingLikelihood} />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Connections */}
-        <div>
-          <div className="rounded-xl border p-5" style={CARD}>
-            <h2 className="text-sm font-semibold flex items-center gap-2 mb-4" style={{ color: "#e4e4ef" }}>
-              <Users size={16} style={{ color: "#8b5cf6" }} />
-              Connections ({connections.length})
-            </h2>
-            <div className="space-y-2">
-              {connections
-                .sort((a, b) => b.count - a.count)
-                .map((conn) => {
-                  const otherId = conn.source === entityId ? conn.target : conn.source;
-                  const otherName = getEntityName(otherId);
-                  return (
+      <div className="grid lg:grid-cols-[1fr_20rem] gap-x-16 gap-y-10 mb-16">
+        {connections.length > 0 && (
+          <section className="min-w-0">
+            <h2 className="text-2xl font-bold tracking-tight">Shares events with</h2>
+            <p className="text-soft mt-1 mb-3">
+              Select a name to list only the events the two have in common.
+            </p>
+            <ShowMore>
+              {connections.map((conn) => {
+                const otherId = conn.source === entityId ? conn.target : conn.source;
+                const active = otherId === withEntity?.id;
+                return (
+                  <li key={`${conn.source}-${conn.target}`} className="flex items-center">
                     <Link
-                      key={`${conn.source}-${conn.target}`}
-                      href={`/entities/${otherId}`}
-                      className="flex items-center justify-between p-2.5 rounded-lg transition-colors hover:bg-[#1e1e35]"
+                      href={`${pageHref}?with=${encodeURIComponent(otherId)}#events`}
+                      scroll={false}
+                      aria-current={active || undefined}
+                      className={`flex-1 min-w-0 grid grid-cols-[minmax(0,8.5rem)_1fr_2.5rem] md:grid-cols-[16rem_1fr_3rem] items-center gap-4 px-3 py-2 ${
+                        active ? "bg-ink text-sheet" : "hover:bg-sheet"
+                      }`}
                     >
-                      <div>
-                        <p className="text-sm font-medium" style={{ color: "#e4e4ef" }}>
-                          {otherName}
-                        </p>
-                        <p className="text-xs" style={{ color: "#9999b5" }}>
-                          {conn.count} interactions
-                          {conn.flaggedCount > 0 && (
-                            <span style={{ color: "#fca5a5" }}> · {conn.flaggedCount} flagged</span>
-                          )}
-                        </p>
-                      </div>
-                      <LikelihoodBadge value={conn.avgLikelihood} />
+                      <span className="font-semibold truncate">{getEntityName(otherId)}</span>
+                      <SplitBar total={conn.count} flagged={conn.flaggedCount} max={maxShared} />
+                      <span className=" text-right">{conn.count}</span>
                     </Link>
-                  );
-                })}
-            </div>
-          </div>
+                    <Link
+                      href={entityHref(otherId)}
+                      className="link px-3 py-2"
+                      aria-label={`Open the page for ${getEntityName(otherId)}`}
+                    >
+                      Open
+                    </Link>
+                  </li>
+                );
+              })}
+            </ShowMore>
+          </section>
+        )}
 
-          {/* Event type breakdown */}
-          <div className="rounded-xl border p-5 mt-6" style={CARD}>
-            <h2 className="text-sm font-semibold mb-3" style={{ color: "#e4e4ef" }}>
-              Event Types
-            </h2>
-            <div className="space-y-2">
-              {Object.entries(entity.eventTypes).map(([type, count]) => (
-                <div key={type} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full" style={{ background: EVENT_TYPE_COLORS[type] || "#6b7280" }} />
-                    <span className="text-xs" style={{ color: "#c4c4d4" }}>
-                      {EVENT_TYPE_LABELS[type] || type}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold" style={{ color: "#e4e4ef" }}>{count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <section>
+          <h2 className="text-2xl font-bold tracking-tight mb-3">Types of event</h2>
+          <dl className="space-y-1.5">
+            {types.map(([type, count]) => (
+              <div key={type} className="flex justify-between gap-4">
+                <dt>{EVENT_TYPE_LABELS[type] ?? type}</dt>
+                <dd className="text-soft">{count}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
-    </div>
+
+      <section id="events">
+        <div className="flex items-baseline gap-x-5 gap-y-1 flex-wrap mb-4">
+          <h2 className="text-2xl font-bold tracking-tight">
+            {withEntity ? `Events shared with ${withEntity.name}` : "All events"}
+          </h2>
+          {withEntity && (
+            <Link href={`${pageHref}#events`} scroll={false} className="link">
+              Show all events
+            </Link>
+          )}
+        </div>
+        <EventsTable key={withEntity?.id ?? "all"} events={events} />
+      </section>
+    </>
   );
 }

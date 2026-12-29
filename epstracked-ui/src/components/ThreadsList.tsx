@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import LikelihoodBadge from "./LikelihoodBadge";
-import { Search, FileText } from "lucide-react";
+import Link from "next/link";
+import { threadHref } from "@/lib/format";
+import Pager from "./Pager";
+import SplitBar from "./SplitBar";
 
 interface Thread {
   threadId: string;
@@ -10,10 +12,13 @@ interface Thread {
   eventCount: number;
   flaggedCount: number;
   maxLikelihood: number;
-  avgLikelihood: number;
   entityCount: number;
   entityNames: string[];
 }
+
+type ThreadSort = "maxLikelihood" | "flaggedCount" | "eventCount";
+
+const PAGE_SIZE = 50;
 
 interface ThreadsListProps {
   threads: Thread[];
@@ -22,84 +27,115 @@ interface ThreadsListProps {
 export default function ThreadsList({ threads }: ThreadsListProps) {
   const [search, setSearch] = useState("");
 
+  const [sort, setSort] = useState<ThreadSort>("maxLikelihood");
+  const [flaggedOnly, setFlaggedOnly] = useState(false);
+  const [page, setPage] = useState(1);
+
   const filtered = useMemo(() => {
-    if (!search) return threads;
     const q = search.toLowerCase();
-    return threads.filter(
-      (t) =>
-        t.subject.toLowerCase().includes(q) ||
-        t.threadId.toLowerCase().includes(q) ||
-        t.entityNames.some((n) => n.toLowerCase().includes(q))
-    );
-  }, [threads, search]);
+    return threads
+      .filter(
+        (t) =>
+          (!flaggedOnly || t.flaggedCount > 0) &&
+          (!q ||
+            t.subject.toLowerCase().includes(q) ||
+            t.threadId.toLowerCase().includes(q) ||
+            t.entityNames.some((n) => n.toLowerCase().includes(q)))
+      )
+      .sort((a, b) => b[sort] - a[sort]);
+  }, [threads, search, sort, flaggedOnly]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageStart = (page - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  const maxEvents = Math.max(...threads.map((t) => t.eventCount));
 
   return (
     <div>
-      <div
-        className="flex items-center gap-2 px-3 py-2 rounded-lg border mb-4 max-w-md"
-        style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-      >
-        <Search size={16} style={{ color: "#9999b5" }} />
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         <input
-          type="text"
-          placeholder="Search threads..."
+          type="search"
+          aria-label="Search threads"
+          placeholder="Search subjects and names"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="bg-transparent text-sm outline-none flex-1"
-          style={{ color: "#e4e4ef" }}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          className="control w-full md:w-auto md:flex-1"
         />
+        <select
+          aria-label="Sort threads"
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as ThreadSort);
+            setPage(1);
+          }}
+          className="control"
+        >
+          <option value="maxLikelihood">Highest likelihood</option>
+          <option value="flaggedCount">Most flagged events</option>
+          <option value="eventCount">Most events</option>
+        </select>
+        <label className="control flex items-center gap-2">
+          <input
+            type="checkbox"
+            className="accent-carbon"
+            checked={flaggedOnly}
+            onChange={(e) => {
+              setFlaggedOnly(e.target.checked);
+              setPage(1);
+            }}
+          />
+          Flagged only
+        </label>
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((thread) => (
-          <div
-            key={thread.threadId}
-            className="rounded-xl border p-5 transition-colors hover:bg-[#1e1e35]"
-            style={{ background: "#1a1a2e", borderColor: "#2a2a3e" }}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <FileText size={16} style={{ color: "#6366f1" }} />
-                  <h3 className="text-sm font-semibold truncate" style={{ color: "#e4e4ef" }}>
-                    {thread.subject || "No subject"}
-                  </h3>
-                </div>
-                <p className="text-xs font-mono mb-2 truncate" style={{ color: "#9999b5" }}>
-                  {thread.threadId}
-                </p>
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {thread.entityNames.map((name, i) => (
-                    <span
-                      key={`${name}-${i}`}
-                      className="text-xs px-2 py-0.5 rounded"
-                      style={{ background: "rgba(139, 92, 246, 0.1)", color: "#c4b5fd" }}
-                    >
-                      {name}
-                    </span>
-                  ))}
-                  {thread.entityCount > 5 && (
-                    <span className="text-xs" style={{ color: "#9999b5" }}>
-                      +{thread.entityCount - 5} more
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                <LikelihoodBadge value={thread.maxLikelihood} />
-                <div className="flex gap-3 text-xs" style={{ color: "#9999b5" }}>
-                  <span>{thread.eventCount} events</span>
-                  {thread.flaggedCount > 0 && (
-                    <span style={{ color: "#fca5a5" }}>
-                      {thread.flaggedCount} flagged
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+      <p className="text-soft mb-3" role="status">
+        Showing {filtered.length === 0 ? 0 : pageStart + 1} to {pageStart + pageItems.length} of{" "}
+        {filtered.length.toLocaleString()} threads
+      </p>
+
+      {pageItems.length === 0 && (
+        <p className="bg-sheet px-4 py-10 text-center">
+          No threads match. Try a shorter search or clear “Flagged only”.
+        </p>
+      )}
+      <ul>
+        {pageItems.map((thread) => (
+          <li key={thread.threadId} className="odd:bg-sheet/50">
+            <Link
+              href={threadHref(thread.threadId)}
+              className="grid md:grid-cols-[1fr_16rem] gap-x-10 gap-y-2 px-3 md:px-4 py-3.5 hover:bg-sheet"
+            >
+              <span className="min-w-0">
+                <span className="block font-doc text-lg leading-snug break-words">
+                  {thread.subject || "No subject"}
+                </span>
+                <span className="block text-[0.9375rem] text-soft mt-1 line-clamp-2">
+                  {thread.entityNames.join(", ")}
+                  {thread.entityCount > thread.entityNames.length &&
+                    ` and ${thread.entityCount - thread.entityNames.length} more`}
+                </span>
+              </span>
+              <span className="self-center">
+                <SplitBar total={thread.eventCount} flagged={thread.flaggedCount} max={maxEvents} />
+                <span className="block text-[0.9375rem] text-soft mt-1">
+                  {thread.eventCount} {thread.eventCount === 1 ? "event" : "events"}, {thread.flaggedCount} flagged
+                </span>
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
+
+      <Pager page={page} totalPages={totalPages} onChange={goToPage} />
     </div>
   );
 }
