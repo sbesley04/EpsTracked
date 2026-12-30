@@ -1,4 +1,4 @@
-import { getEventById, getEventsByThread } from "@/lib/data";
+import { getEntityById, getEventById, getEventsByThread } from "@/lib/data";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -102,9 +102,13 @@ export default async function EventDetailPage({ params }: Props) {
                 <ul>
                   {entities.map(({ id, name }, i) => (
                     <li key={`${id}-${i}`}>
-                      <Link href={entityHref(id)} className="link">
-                        {name}
-                      </Link>
+                      {getEntityById(id) ? (
+                        <Link href={entityHref(id)} className="link">
+                          {name}
+                        </Link>
+                      ) : (
+                        name
+                      )}
                     </li>
                   ))}
                 </ul>
